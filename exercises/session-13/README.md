@@ -5,12 +5,10 @@ Solución y decisiones: [docs/sessions/13-graph.md](../../docs/sessions/13-graph
 
 - `sample_transcript_complex.txt`: transcripción de entrada (copia de la de la sesión 12).
 - `example_run_complex.txt`: informe de una ejecución real en Docker (Postgres + corpus ingerido). Las horas son de
-  ingeniero. Esa ejecución no exportó traza a Logfire (no había `LOGFIRE_TOKEN` en `.env`).
+  ingeniero. Se seteó `LOGFIRE_TOKEN` en `.env` y se exportó traza Logfire disponible en los ficheros `exercises/session-13/logfire-screenshot-1.png`, `exercises/session-13/logfire-screenshot-2.png` y `exercises/session-13/logfire-screenshot-3.png`.
 
 Reproducir (dentro de Docker; la imagen incluye `exercises/`):
 
 ```powershell
 docker compose exec ai_service python scripts/run_graph_s13.py exercises/session-13/sample_transcript_complex.txt --out exercises/session-13/example_run_complex.txt
 ```
-
-Con `LOGFIRE_TOKEN` en `.env` (y el contenedor recreado) la misma ejecución exporta un span por nodo.
