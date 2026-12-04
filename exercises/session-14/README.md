@@ -11,6 +11,49 @@ Material de esta carpeta:
 - `example_run_edge_case.txt`: informe de una ejecución real del script (`--memory --stub`, decisión `approve`):
   enrutado, auditoría, revisión humana y estimación final. Las horas son **horas de ingeniero**.
 
+## Resumen alto nivel del cambio
+
+**De dónde partíamos.** En la sesión 13 el flujo de estimación era una cadena fija: extraer requisitos → agrupar en
+componentes → buscar presupuestos parecidos → calcular horas → validar. Siempre el mismo orden, decidido por el programador.
+
+**La idea de la sesión 14.** Cambia quién decide qué pasa a continuación: ahora lo decide un modelo, el **supervisor**.
+Es como un jefe de proyecto con cuatro especialistas:
+
+| Especialista | Qué hace | Herramienta que puede usar |
+|---|---|---|
+| Extractor de requisitos | Lee la reunión y saca requisitos y componentes | Ninguna |
+| Buscador | Busca proyectos antiguos parecidos | Solo buscar presupuestos |
+| Generador | Calcula las horas | Solo la calculadora |
+| Validador | Comprueba que cuadra y mide la confianza | Solo el validador |
+
+El supervisor recibe un resumen corto del estado («ya hay componentes, aún no hay estimación…») y elige el siguiente
+especialista; cuando el trabajo está hecho, elige terminar.
+
+**Tres frenos para que no se descontrole.**
+
+1. *Límite de pasos* (8): evita que el supervisor dé vueltas indefinidamente.
+2. *Comprobación de sentido común*: si propone algo imposible (calcular antes de buscar) o repetir un especialista, se corrige.
+3. *Plan B fijo*: si el LLM del supervisor falla, se sigue el orden clásico y el flujo termina igualmente.
+
+**Mínimo privilegio.** Cada especialista solo puede usar su herramienta. Se comprueba en código antes de ejecutar: si
+intenta otra, se bloquea (no se ejecuta) y queda anotado. Es como que el contable no pueda abrir la caja fuerte.
+
+**Humano en el bucle.** Si la estimación no es fiable, el sistema se detiene y pregunta. Se pausa cuando la confianza es
+baja, cuando algún componente se sale de lo que sugiere el histórico o cuando casi nada de lo pedido tiene precedente. La
+confianza la calcula el código, no el LLM diciendo «estoy seguro». La persona puede **aprobar**, **ajustar** las horas o
+**rechazar**. La ejecución queda guardada en la base de datos, así que se puede volver más tarde y continuar.
+
+**Auditoría.** Cada acción (llamadas al modelo, uso de herramientas, bloqueos y la decisión humana) queda registrada con
+un resumen, de modo que se puede reconstruir qué pasó paso a paso; en Logfire se ve como una traza.
+
+**Qué se entrega.** El motor (supervisor, cuatro agentes y puerta humana); tres endpoints (arrancar, ver estado y
+reanudar; reanudar dos veces da `409`, para que sea seguro); un tercer modo en Streamlit con el formulario de revisión; un
+script y tests que no gastan llamadas al LLM; y la documentación con un ejemplo de ejecución real.
+
+**Idea para quedarse.** Un grafo fijo es lo correcto cuando el proceso siempre es igual. Un supervisor solo compensa si el
+orden puede variar, y cuesta más (una llamada al LLM por decisión). Por eso lleva frenos y plan B: dejar decidir al modelo,
+pero con barandillas.
+
 ## Qué se ha hecho
 
 - **Nivel 1**: `app/domain/graph/supervisor/` con un supervisor hecho a mano (`StateGraph` + `Command`, sin
