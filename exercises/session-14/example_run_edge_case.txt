@@ -1,0 +1,89 @@
+ESTIMATION logfire-edge-002
+
+REQUIREMENTS
+  - Desarrollar una plataforma que recoja la telemetría de las antenas y la distribuya.
+  - Implementar un enlace de distribución cifrado con distribución cuántica de claves (QKD).
+  - Utilizar el hardware de un fabricante suizo que proporciona un SDK en C.
+  - Desarrollar una interfaz para enviar los partes de tráfico de las antenas a Aduanas usando un formato propietario.
+  - La interfaz requiere un fichero de longitud fija por un canal FTP no documentado.
+  - El panel debe soportar hasta cuatrocientos mil eventos por segundo en picos de paso de satélite.
+  - El sistema debe estar certificado SOC2.
+  - El sistema debe soportar seis idiomas: español, portugués, francés, y otros.
+  - Desarrollar una pantalla de login con un driver biométrico de lectura de iris propio.
+  - Usar un HSM certificado FIPS 140-2 nivel 3 para custodiar las claves.
+  - Implementar gestión de usuarios y roles en el sistema.
+  - Generar informes mensuales dentro del sistema.
+
+COMPONENTS
+  - Plataforma de Telemetría [backend]
+  - Distribución Cuántica de Claves (QKD) [security]
+  - Interfaz de Envío de Partes de Tráfico [frontend]
+  - Módulo de Soporte para Múltiples Idiomas [frontend]
+  - Pantalla de Login con Biometría [frontend]
+  - Gestión de Usuarios y Roles [backend]
+  - Generación de Informes Mensuales [backend]
+  - HSM para Custodia de Claves [security]
+  - Integración con Hardware Suizo [integration]
+
+ROUTING TRACE
+  step 0: -> requirements_extractor [llm] We have a transcript and need to extract requirements and components.
+  step 1: -> budget_searcher        [llm] components are ready, and we need to find budget matches for them to proceed.
+  step 2: -> estimate_generator     [llm] The estimate generator can act now as it requires the historical budget matches to produce an estimate, and those are already available.
+  step 3: -> coherence_validator    [llm] The estimate has been produced, but validation is still needed, making the coherence_validator the next agent to act.
+  step 4: -> finish                 [llm] The estimate has been produced and validated, completing the process.
+
+AUDIT TRAIL
+  [OK] step 0 supervisor             model:route                  digest=d679f7c96191  2963 ms  -> requirements_extractor (llm)
+  [OK] step 0 requirements_extractor model:extract_requirements   digest=f88be06c0560  3622 ms  12 requirements extracted
+  [OK] step 0 requirements_extractor model:classify_components    digest=4485f7fda43e  3098 ms  9 components classified
+  [OK] step 1 supervisor             model:route                  digest=b67fe77a1b84  1051 ms  -> budget_searcher (llm)
+  [OK] step 1 budget_searcher        tool:search_budgets          digest=35c6448b6bcf     0 ms  2 historical items; hours 940-1150 (median 1045); closest distance 0.5.
+  [OK] step 1 budget_searcher        tool:search_budgets          digest=8698084e89bd     0 ms  No historical items found for 'Distribución Cuántica de Claves (QKD) (security)'.
+  [OK] step 1 budget_searcher        tool:search_budgets          digest=f8b46f0b427f     0 ms  No historical items found for 'Interfaz de Envío de Partes de Tráfico (frontend)'.
+  [OK] step 1 budget_searcher        tool:search_budgets          digest=c53bfc6bedd4     0 ms  No historical items found for 'Módulo de Soporte para Múltiples Idiomas (frontend)'.
+  [OK] step 1 budget_searcher        tool:search_budgets          digest=e2e336ed892c     0 ms  2 historical items; hours 420-430 (median 425); closest distance 0.5.
+  [OK] step 1 budget_searcher        tool:search_budgets          digest=0b7a75b1a657     0 ms  3 historical items; hours 780-1150 (median 940); closest distance 0.5.
+  [OK] step 1 budget_searcher        tool:search_budgets          digest=f840f3cd010d     0 ms  3 historical items; hours 560-1150 (median 940); closest distance 0.5.
+  [OK] step 1 budget_searcher        tool:search_budgets          digest=43a4560311e5     0 ms  No historical items found for 'HSM para Custodia de Claves (security)'.
+  [OK] step 1 budget_searcher        tool:search_budgets          digest=6cf2ce81e96d     0 ms  2 historical items; hours 720-860 (median 790); closest distance 0.4.
+  [OK] step 2 supervisor             model:route                  digest=d6d41536a49c  1025 ms  -> estimate_generator (llm)
+  [OK] step 2 estimate_generator     tool:calculate_estimate      digest=3a0c24db1e0e     0 ms  total=4761.0h across 9 components and 9 tasks (sum of task medians + 15% contingency); unbudgeted (no references): Distribución Cuántica de Claves (QKD) / Distribución Cuántica de Claves (QKD), Interf
+  [OK] step 3 supervisor             model:route                  digest=3b2482f16313  1061 ms  -> coherence_validator (llm)
+  [OK] step 3 coherence_validator    tool:validate_estimate       digest=269332d48ea5     0 ms  0 issues, 4 warnings: no_reference×4
+  [OK] step 4 supervisor             model:route                  digest=bf259a0cbbaa   784 ms  -> finish (llm)
+  [OK] step 4 human                  review_decision              digest=-                   -  human approve: Revisado: cuatro componentes sin precedente, se acepta como cota inferior
+
+HUMAN REVIEW
+  confidence 0.556 vs threshold 0.95
+  reason: confidence 0.56 is below the 0.95 threshold
+  system proposal (engineer-hours):
+    - Plataforma de Telemetría: 1201.8 h  refs=BUD-CORE-2023-02, BUD-CORE-2022-09
+    - Distribución Cuántica de Claves (QKD): 0 h  refs=-
+    - Interfaz de Envío de Partes de Tráfico: 0 h  refs=-
+    - Módulo de Soporte para Múltiples Idiomas: 0 h  refs=-
+    - Pantalla de Login con Biometría: 488.7 h  refs=BUD-AUTH-2023-07, BUD-BI-2022-04
+    - Gestión de Usuarios y Roles: 1081 h  refs=BUD-CORE-2023-02, BUD-CORE-2022-09, BUD-APP-2023-03
+    - Generación de Informes Mensuales: 1081 h  refs=BUD-CORE-2023-02, BUD-CORE-2022-09, BUD-BI-2023-01
+    - HSM para Custodia de Claves: 0 h  refs=-
+    - Integración con Hardware Suizo: 908.5 h  refs=BUD-SAP-2023-05, BUD-SAP-2021-12
+    TOTAL: 4761 h
+    NOTES: Engineer-hours: median of the historical hours of each component plus a 15% contingency (calculate_estimate). No historical reference for: Distribución Cuántica de Claves (QKD), Interfaz de Envío de Partes de Tráfico, Módulo de Soporte para Múltiples Idiomas, HSM para Custodia de Claves. They count as 0 h, so the total is a lower bound.
+  human decision: approve  note: Revisado: cuatro componentes sin precedente, se acepta como cota inferior
+
+FINAL ESTIMATE (engineer-hours)
+  - Plataforma de Telemetría: 1201.8 h  refs=BUD-CORE-2023-02, BUD-CORE-2022-09
+  - Distribución Cuántica de Claves (QKD): 0 h  refs=-
+  - Interfaz de Envío de Partes de Tráfico: 0 h  refs=-
+  - Módulo de Soporte para Múltiples Idiomas: 0 h  refs=-
+  - Pantalla de Login con Biometría: 488.7 h  refs=BUD-AUTH-2023-07, BUD-BI-2022-04
+  - Gestión de Usuarios y Roles: 1081 h  refs=BUD-CORE-2023-02, BUD-CORE-2022-09, BUD-APP-2023-03
+  - Generación de Informes Mensuales: 1081 h  refs=BUD-CORE-2023-02, BUD-CORE-2022-09, BUD-BI-2023-01
+  - HSM para Custodia de Claves: 0 h  refs=-
+  - Integración con Hardware Suizo: 908.5 h  refs=BUD-SAP-2023-05, BUD-SAP-2021-12
+  TOTAL: 4761 h
+  NOTES: Engineer-hours: median of the historical hours of each component plus a 15% contingency (calculate_estimate). No historical reference for: Distribución Cuántica de Claves (QKD), Interfaz de Envío de Partes de Tráfico, Módulo de Soporte para Múltiples Idiomas, HSM para Custodia de Claves. They count as 0 h, so the total is a lower bound.
+
+STATUS: validated
+
+ERRORS
+  (none)

@@ -85,7 +85,7 @@ flowchart TB
 
 Lectura del diagrama:
 
-- Streamlit solo consume los endpoints de estimación (`/api/v1/estimate*`, `/sessions/*`); no usa `/search` ni `/embeddings/ingest`. Los únicos clientes de esos dos endpoints son los scripts de línea de comandos.
+- Streamlit solo consume los endpoints de estimación (`/api/v1/estimate*`, `/sessions/*` y, en el modo multi-agente de la sesión 14, `/v1/estimate/supervisor*`); no usa `/search` ni `/embeddings/ingest`. Los únicos clientes de esos dos endpoints son los scripts de línea de comandos.
 - Ingesta: `router.py` → `IngestionService` → `JSONStructuralChunker` (un componente = un chunk) → `OpenAIEmbedder` (vectores de 1536 dimensiones) → `DocumentRepository` → tablas `documents` y `chunks`.
 - Búsqueda: `POST /search` → `Retriever` embebe la query con el mismo `OpenAIEmbedder` y ordena `chunks` por distancia coseno en PostgreSQL. Devuelve `chunks` sueltos con su `distance` y su `metadata`.
 - La implementación del RAG acaba ahí (caja roja): el resultado de `/search` no entra en ningún otro módulo.

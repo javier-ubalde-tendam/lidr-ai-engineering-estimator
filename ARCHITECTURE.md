@@ -41,6 +41,7 @@ app/
 │   ├── schemas/            #   EstimationRequest/Result/Response, ACBResponse, CriticFeedback, ...
 │   ├── estimation_service.py  # EstimationService — ÚNICO punto de composición
 │   └── graph/              #   (S13) grafo de LangGraph: state, schemas, nodes, build. Capa *conductor*: compone generation + foundation
+│       └── supervisor/     #   (S14) estrella supervisor + 4 agentes + puerta humana: state, privilege, agents, supervisor, gate, build
 │
 ├── generation/
 │   ├── cag/                #   exact.py + semantic.py
@@ -53,8 +54,8 @@ app/
 └── api/                    # transporte: routers finos, sin lógica de negocio
     ├── estimations.py, sessions.py, embeddings.py, search.py, ingestion.py, config.py
     ├── security.py, rate_limiting.py, errors.py, request_context.py
-    ├── graph_runtime.py    #   (S13) graph_lifespan: Logfire + checkpointer + grafo compilado en app.state.graph
-    └── routers/            #   retrieval, retrieval_advanced, estimate, estimate_stages, estimate_tasks, estimate_agent, estimate_graph, corpus_index
+    ├── graph_runtime.py    #   (S13/S14) graph_lifespan: Logfire + checkpointer + grafos compilados en app.state.graph y app.state.supervisor_graph
+    └── routers/            #   retrieval, retrieval_advanced, estimate, estimate_stages, estimate_tasks, estimate_agent, estimate_graph, estimate_supervisor, corpus_index
 ```
 
 ## 3. Reglas de dependencias (MUST / MUST NOT)
@@ -129,6 +130,22 @@ de `generation.conversation.models` (tipos de valor), igual que en la solución 
 - Endpoint: `POST /v1/estimate/graph` (`api/routers/estimate_graph.py`, fino). Detalle en
   [docs/sessions/13-graph.md](docs/sessions/13-graph.md).
 
+### El sistema multi-agente de la Sesión 14 (`domain/graph/supervisor/`)
+
+- La estrella reorganiza el grafo de la S13: `supervisor` (enruta con `Command(goto=…)`, con presupuesto de pasos,
+  guarda de legalidad y fallback determinista) → `requirements_extractor`, `budget_searcher`, `estimate_generator`,
+  `coherence_validator` → `human_review_gate` (`interrupt()` solo ante una señal) → END.
+- `SupervisorState` **hereda** de `EstimationState`; `agent_contributions` y `routing_history` usan reducers con clave
+  (idempotentes ante la re-ejecución que provoca `interrupt()`).
+- **Mínimo privilegio exigible**: `AGENT_PRIVILEGES` + `guarded_dispatch` (`privilege.py`) comprueban la allowlist antes de
+  ejecutar; las tools son las de la S12 repartidas (`search_budgets`, `calculate_estimate`, `validate_estimate`), no hay
+  tools nuevas. Cada acción emite el evento structlog `agent_action`.
+- **Misma inyección**: los agentes reciben `GraphDependencies` (nada de `from app.dependencies import …`). El grafo se
+  construye en `api/graph_runtime.py` con el **mismo** checkpointer que el de la S13 y vive en `app.state.supervisor_graph`
+  (`None` → 503). El `thread_id` es `s14:<estimation_id>` para no chocar con `/v1/estimate/graph`.
+- Endpoints: `POST /v1/estimate/supervisor`, `POST …/{estimation_id}/resume` y `GET …/{estimation_id}/state`
+  (`api/routers/estimate_supervisor.py`, fino). Detalle en [docs/sessions/14-multi-agent.md](docs/sessions/14-multi-agent.md).
+
 Los endpoints RAG de las sesiones 9-11 (`/v1/estimate/from-transcript`, `/v1/estimate/stages/*`,
 `/v1/estimate/tasks/hours`, `/v1/retrieval/*`) no mezclan hermanos de `generation` (solo RAG): los
 sirven directamente `TranscriptEstimator` / `TaskHoursEstimator` / `retrieve()`. **Cuando RAG entre en
@@ -164,6 +181,7 @@ POST /api/v1/estimate
 | Retrieval, chunking, vector store, embeddings, calidad de generación | `generation/rag/` |
 | Rol de agente, tools del agente o paso de orquestación | `generation/agentic/` |
 | Nodo o arista nuevos del grafo de estimación | `domain/graph/` (los colaboradores entran por `GraphDependencies`) |
+| Agente, privilegio de tools o puerta humana del sistema multi-agente | `domain/graph/supervisor/` (privilegios en `privilege.py`) |
 | Checkpointer, exportadores de trazas, plomería de observabilidad | `foundation/persistence/checkpointer.py`, `foundation/observability.py` |
 | Cableado del grafo al arrancar la app | `api/graph_runtime.py` |
 | Estrategia de cache | `generation/cag/` |

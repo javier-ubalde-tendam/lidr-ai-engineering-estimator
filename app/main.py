@@ -18,6 +18,7 @@ from app.api.routers.estimate import router as estimate_router
 from app.api.routers.estimate_agent import router as estimate_agent_router
 from app.api.routers.estimate_graph import router as estimate_graph_router
 from app.api.routers.estimate_stages import router as estimate_stages_router
+from app.api.routers.estimate_supervisor import router as estimate_supervisor_router
 from app.api.routers.estimate_tasks import router as estimate_tasks_router
 from app.api.routers.retrieval import router as retrieval_router
 from app.api.routers.retrieval_advanced import router as retrieval_advanced_router
@@ -95,6 +96,8 @@ app.include_router(estimate_router)
 app.include_router(estimate_agent_router)
 # Session 13: LangGraph estimation workflow with Postgres checkpointer (POST /v1/estimate/graph)
 app.include_router(estimate_graph_router)
+# Session 14: multi-agent supervisor + human review (POST /v1/estimate/supervisor, .../resume, .../state)
+app.include_router(estimate_supervisor_router)
 # Didactic extras (8c): the pipeline one stage at a time, per-task hours, incremental corpus growth
 app.include_router(estimate_stages_router)
 app.include_router(estimate_tasks_router)

@@ -120,6 +120,18 @@ class Settings(BaseSettings):
     GRAPH_ENABLED: bool = True
     GRAPH_EXTRACTION_MODEL: str = "gpt-4o-mini"
     GRAPH_GENERATION_MODEL: str = "gpt-5-mini"
+    # Session 14 - multi-agent supervisor flow (POST /v1/estimate/supervisor). Reuses GRAPH_ENABLED.
+    # Router model: same default as GRAPH_EXTRACTION_MODEL (routing is a small classification task)
+    SUPERVISOR_ROUTER_MODEL: str = "gpt-4o-mini"
+    # Hard ceiling of supervisor decisions per run (cyclic edges + LLM router must not loop forever)
+    SUPERVISOR_MAX_STEPS: int = Field(default=8, ge=1)
+    # The human gate pauses when the deterministic confidence is below this value...
+    SUPERVISOR_CONFIDENCE_THRESHOLD: float = Field(default=0.6, ge=0, le=1)
+    # ...or when fewer than this fraction of the components has any historical reference
+    SUPERVISOR_MIN_GROUNDED_RATIO: float = Field(default=0.5, ge=0, le=1)
+    # A component is "out of range" when its hours leave [min(refs) / F, max(refs) * F]. 1.5 is a
+    # symmetric, tighter version of the +-50% band that validate_estimate applies to each task
+    SUPERVISOR_OUT_OF_RANGE_FACTOR: float = Field(default=1.5, ge=1)
     # Logfire export only happens with a token. Settings reads .env but does NOT export it to
     # os.environ, so observability.py passes it to logfire.configure explicitly
     LOGFIRE_TOKEN: str | None = None

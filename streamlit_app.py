@@ -1,5 +1,6 @@
 import json
 import time
+from pathlib import Path
 
 import httpx
 import streamlit as st
@@ -155,11 +156,136 @@ def show_api_error(exc: httpx.HTTPStatusError) -> None:
         st.error(f"Error del servicio ({exc.response.status_code}): {detail or exc}")
 
 
+# --- Modo multi-agente (sesión 14): supervisor + revisión humana ---
+SUPERVISOR_SAMPLES = {
+    "Cargar ejemplo: edge case (ORBITA)": "sample_transcript_edge_case.txt",
+    "Cargar ejemplo: happy path": "sample_transcript_happy_path.txt",
+}
+SUPERVISOR_SAMPLES_DIR = Path(__file__).parent / "exercises" / "session-14"
+SUPERVISOR_HTTP_ERRORS = {
+    401: "API key no válida o ausente (revisa ESTIMATE_API_KEY).",
+    404: "No existe ninguna estimación con ese identificador.",
+    409: "No hay nada pendiente de revisión para esa estimación (¿ya se reanudó?).",
+    422: "La petición no es válida (revisa la longitud de la transcripción o la decisión).",
+    429: "Demasiadas peticiones: espera un minuto y vuelve a intentarlo.",
+    503: "El grafo multi-agente no está disponible en el servidor (¿Postgres o GRAPH_ENABLED?).",
+}
+
+def supervisor_call(method: str, path: str, payload: dict | None = None) -> dict | None:
+    """Llama al endpoint del supervisor; en error muestra un mensaje legible y devuelve None."""
+    settings = get_settings()
+    try:
+        response = httpx.request(
+            method,
+            f"{settings.API_BASE_URL}/v1/estimate/supervisor{path}",
+            json=payload,
+            headers={"X-API-Key": settings.ESTIMATE_API_KEY or ""},
+            timeout=300,  # varias llamadas al LLM encadenadas
+        )
+        response.raise_for_status()
+    except httpx.HTTPStatusError as exc:
+        status_code = exc.response.status_code
+        message = SUPERVISOR_HTTP_ERRORS.get(status_code)
+        if message is None:
+            message = "Error del servicio." if status_code >= 500 else f"Error HTTP {status_code}."
+        st.error(f"{message} (HTTP {status_code})")
+        return None
+    except httpx.HTTPError as exc:
+        st.error(f"No se pudo llamar al servicio IA: {exc}")
+        return None
+    return response.json()
+
+def load_supervisor_sample(filename: str) -> None:
+    st.session_state.sup_transcript = (SUPERVISOR_SAMPLES_DIR / filename).read_text(encoding="utf-8")
+
+def load_supervisor_upload() -> None:
+    uploaded = st.session_state.get("sup_upload")
+    if uploaded is not None:
+        st.session_state.sup_transcript = uploaded.getvalue().decode("utf-8")
+
+def show_supervisor_trace(run: dict) -> None:
+    with st.expander("Rastro de enrutado del supervisor", expanded=False):
+        st.dataframe(run["routing_history"], hide_index=True)
+    with st.expander("Auditoría de acciones de los agentes", expanded=False):
+        st.dataframe(run["agent_contributions"], hide_index=True)
+
+def show_supervisor_estimate(estimate: dict | None) -> None:
+    if not estimate:
+        st.info("No hay estimación.")
+        return
+    st.dataframe(
+        [
+            {"componente": c["name"], "horas": c["hours"], "referencias": ", ".join(c["reference_budget_ids"])}
+            for c in estimate["components"]
+        ],
+        hide_index=True,
+    )
+    st.write(f"**Total:** {estimate['total_hours']:g} horas de ingeniero")
+    st.caption(estimate["notes"])
+
+def show_supervisor_review_form(run: dict) -> None:
+    """Estimación propuesta editable + decisión Aprobar / Ajustar / Rechazar."""
+    review = run["pending_review"]
+    st.warning("La ejecución está en pausa: un humano debe revisar la estimación.")
+    for reason in review["reasons"]:
+        st.markdown(f"- {reason}")
+    confidence, threshold = review.get("confidence"), review.get("threshold")
+    if confidence is not None and threshold is not None:
+        st.metric("Confianza", f"{confidence:.2f}", f"umbral de revisión {threshold:.2f}", delta_color="off")
+    proposed = review["proposed_estimate"] or {"components": []}
+    with st.form("supervisor_review_form"):
+        st.markdown("**Estimación propuesta** (edita las horas si vas a ajustar)")
+        edited = st.data_editor(
+            [{"componente": c["name"], "horas": c["hours"]} for c in proposed["components"]],
+            disabled=["componente"],
+            hide_index=True,
+            key=f"sup_editor_{run['estimation_id']}",
+        )
+        decision = st.radio(
+            "Decisión",
+            options=["approve", "adjust", "reject"],
+            format_func={"approve": "Aprobar", "adjust": "Ajustar", "reject": "Rechazar"}.get,
+            horizontal=True,
+        )
+        note = st.text_input("Nota (opcional)")
+        submitted = st.form_submit_button("Enviar decisión")
+    show_supervisor_trace(run)
+    if submitted:
+        payload: dict = {"decision": decision}
+        if note:
+            payload["note"] = note
+        if decision == "adjust":
+            rows = edited.to_dict("records") if hasattr(edited, "to_dict") else list(edited)
+            payload["estimate_overrides"] = {
+                "components": [{"name": r["componente"], "hours": float(r["horas"])} for r in rows]
+            }
+        with st.spinner("Reanudando..."):
+            result = supervisor_call("POST", f"/{run['estimation_id']}/resume", payload)
+        if result is not None:
+            st.session_state.sup_run = result
+            st.rerun()
+
+def show_supervisor_run(run: dict) -> None:
+    st.caption(f"**estimation_id:** {run['estimation_id']}")
+    if run["status"] == "awaiting_human_review":
+        show_supervisor_review_form(run)
+        return
+    labels = {"validated": "validada", "needs_review": "necesita revisión", "rejected": "rechazada"}
+    st.subheader(f"Resultado: {labels.get(run['status'], run['status'])}")
+    show_supervisor_estimate(run["estimate"])
+    if run.get("human_decision"):
+        decision = run["human_decision"]
+        note = f" — {decision['note']}" if decision.get("note") else ""
+        st.markdown(f"**Decisión humana:** {decision['decision']}{note}")
+    for error in run.get("errors", []):
+        st.caption(f"- {error}")
+    show_supervisor_trace(run)
+
 st.title("IA Estimator")
 
 mode = st.radio(
     "Modo",
-    options=["Formulario (stream)", "Conversación (memoria + adjuntos)"],
+    options=["Formulario (stream)", "Conversación (memoria + adjuntos)", "Multi-agente (revisión humana)"],
     horizontal=True,
 )
 
@@ -259,7 +385,7 @@ if mode == "Formulario (stream)":
         else:
             st.caption("Todavía no se ha generado ninguna estimación.")
 
-else:
+elif mode == "Conversación (memoria + adjuntos)":
     # Modo conversacional (sesión 05): historial + project_metadata + adjuntos.
     # NO reutiliza el panel de "Contexto del LLM" renderizando prompts localmente
     # (render_estimation_prompt) porque aquí el prompt real depende del estado del servidor
@@ -358,3 +484,37 @@ else:
                     shown = True
             if not shown:
                 st.caption("Todavía no hay hechos conocidos del proyecto.")
+
+else:
+    # Modo multi-agente (sesión 14): supervisor + agentes con mínimo privilegio + revisión humana.
+    st.caption("Un supervisor reparte el trabajo entre agentes especializados; si la estimación no es fiable, la ejecución se pausa y decides tú.")
+    columns = st.columns(len(SUPERVISOR_SAMPLES))
+    for column, (label, filename) in zip(columns, SUPERVISOR_SAMPLES.items()):
+        column.button(label, on_click=load_supervisor_sample, args=(filename,))
+    st.file_uploader("...o sube una transcripción (.txt)", type=["txt"], key="sup_upload")
+    st.button("Usar el fichero subido", on_click=load_supervisor_upload)
+    st.text_area("Transcripción", height=250, key="sup_transcript")
+
+    if st.button("Estimar con el supervisor", type="primary"):
+        if len(st.session_state.get("sup_transcript", "")) < 100:
+            st.error("transcript: debe tener al menos 100 caracteres")
+        else:
+            with st.spinner("Los agentes están trabajando..."):
+                result = supervisor_call("POST", "", {"transcript": st.session_state.sup_transcript})
+            if result is not None:
+                st.session_state.sup_run = result
+                st.session_state.sup_estimation_id = result["estimation_id"]
+                st.rerun()
+
+    with st.sidebar:
+        st.header("Recuperar estado")
+        recover_id = st.text_input("estimation_id", value=st.session_state.get("sup_estimation_id", ""))
+        if st.button("Recuperar estado") and recover_id:
+            recovered = supervisor_call("GET", f"/{recover_id}/state")
+            if recovered is not None:
+                st.session_state.sup_run = recovered
+                st.session_state.sup_estimation_id = recover_id
+                st.rerun()
+
+    if st.session_state.get("sup_run"):
+        show_supervisor_run(st.session_state.sup_run)
