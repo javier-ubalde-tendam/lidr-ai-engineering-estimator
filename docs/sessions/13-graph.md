@@ -60,7 +60,7 @@ en ese hilo en vez de empezar de cero; usa un id nuevo para una estimación nuev
 uv run python scripts/run_graph_s13.py --memory --stub
 
 # Real, dentro de Docker (Linux): Postgres con el corpus ingerido y checkpointer Postgres
-docker compose exec ai_service python scripts/run_graph_s13.py --out exercises/session-13/example_run_complex.txt
+docker compose exec ai-service python scripts/run_graph_s13.py --out exercises/session-13/example_run_complex.txt
 ```
 
 El script imprime el informe (requisitos → componentes → `budget_matches` → estimación → status → errores) y el

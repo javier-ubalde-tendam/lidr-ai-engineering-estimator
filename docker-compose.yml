@@ -1,7 +1,115 @@
-# Orquestador: cada servicio vive en su propio Compose. `include` (Compose >= 2.20) los fusiona
-# en UN proyecto con una red compartida; las rutas de cada archivo incluido se resuelven desde
-# su propio directorio. No se fija `name:` para seguir usando los volumenes ya existentes.
-include:
-  - docker/infra/docker-compose.yml
-  - docker/backend/docker-compose.yml
-  - docker/frontend/docker-compose.yml
+# Sesión 15: el proyecto como microservicios, todo con `docker compose up`.
+#
+#   host :8501 ──► frontend (Streamlit) ──X-Service-Token──► ai-service (FastAPI) ──► postgres
+#                                          red interna                        └────► redis
+#
+# Frontera de seguridad: SOLO `frontend` publica un puerto. `ai-service`, `postgres` y `redis` no
+# tienen `ports:`; solo se alcanzan por nombre de servicio dentro de la red de este proyecto.
+# Dentro de esa red, ai-service exige además la cabecera X-Service-Token.
+# Para desarrollo (puertos publicados, recarga en caliente) ver docker-compose.dev.yml.
+
+# Nombre fijo: el proyecto y sus volúmenes no dependen del nombre de la carpeta
+name: lidr-ai-engineering-estimator
+
+services:
+  # Capa pública: interfaz y lógica de negocio. Sin datastore propio: la persistencia (sesiones,
+  # checkpoints) vive en el servicio IA
+  frontend:
+    build: ./frontend
+    image: lidr-frontend:local
+    ports:
+      - "8501:8501"
+    # Sin env_file a propósito: el frontend no recibe la clave del LLM ni nada más del .env
+    environment:
+      AI_SERVICE_URL: http://ai-service:8000
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN}
+      ESTIMATE_API_KEY: ${ESTIMATE_API_KEY}
+    depends_on:
+      ai-service:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Servicio IA: el único con la clave del LLM y acceso a los datos
+  ai-service:
+    build:
+      context: ./ai-service
+      args:
+        # INSTALL_SPACY_MODEL=false para construir sin el modelo spaCy en español (~40 MB)
+        INSTALL_SPACY_MODEL: ${INSTALL_SPACY_MODEL:-true}
+    image: lidr-ai-service:local
+    env_file:
+      - .env
+    environment:
+      # Prevalecen sobre .env: dentro de Docker los servicios se resuelven por nombre
+      REDIS_URL: redis://redis:6379/0
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-estimator}:${POSTGRES_PASSWORD:-estimator}@postgres:5432/${POSTGRES_DB:-estimator}
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN}
+      # La usan los scripts lanzados con `docker compose run/exec ai-service ...`
+      AI_SERVICE_URL: http://ai-service:8000
+    # No "ports:" on purpose: solo el frontend (y los scripts del propio servicio) lo llaman
+    volumes:
+      # Caché de Hugging Face: recrear el contenedor no vuelve a descargar el cross-encoder
+      - lidr-hf-cache:/home/app/.cache/huggingface
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Es a la vez la base de datos relacional (documentos, jobs, checkpoints) y la vectorial
+  # (embeddings con pgvector), como permite el enunciado
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-estimator}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-estimator}
+      POSTGRES_DB: ${POSTGRES_DB:-estimator}
+    # No "ports:" on purpose
+    volumes:
+      - lidr-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # -h 127.0.0.1 fuerza TCP: el servidor temporal de la inicialización solo escucha por socket
+      test:
+        - CMD
+        - pg_isready
+        - -h
+        - 127.0.0.1
+        - -U
+        - ${POSTGRES_USER:-estimator}
+        - -d
+        - ${POSTGRES_DB:-estimator}
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  # Cachés CAG e idempotencia. Redis Stack (RediSearch) lo necesita redisvl: no vale Redis estándar
+  redis:
+    image: redis/redis-stack-server:latest
+    # No "ports:" on purpose
+    volumes:
+      - lidr-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    restart: unless-stopped
+
+volumes:
+  lidr-postgres-data:
+  lidr-redis-data:
+  lidr-hf-cache:

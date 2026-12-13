@@ -32,7 +32,7 @@ Ninguna fase BLOCKED.
 - `app/config.py` (variables `AGENT_*`), `app/dependencies.py` (`get_async_openai_client`,
   `get_agent_estimation_service`), `app/domain/estimation_service.py` (conductor: `estimate_with_agent`,
   `build_budget_search_backend`, `AgentUnavailableError`, dos colaboradores opcionales), `app/main.py` (router).
-- `.env.example`, `docker/backend/docker-compose.yml` (solo un comentario: el compose ya pasa todo `.env`
+- `.env.example`, `docker/backend/docker-compose.yml` (eliminado en la Sesión 15) (solo un comentario: el compose ya pasa todo `.env`
   con `env_file`), `ARCHITECTURE.md`, `README.md`.
 - `exercises/session-12/` (el kit) queda sin tocar.
 
@@ -89,7 +89,7 @@ componentes.
 | `AGENT_SEARCH_DISTANCE_THRESHOLD` | `0.6` | opcional |
 
 Obligatorias (ya existentes): `OPENAI_API_KEY` (el agente necesita OpenAI aunque `LLM_PROVIDER` sea otro) y
-`ESTIMATE_API_KEY`. Tras cambiar `.env` en Docker: `docker compose up -d --force-recreate ai_service`.
+`ESTIMATE_API_KEY`. Tras cambiar `.env` en Docker: `docker compose up -d --force-recreate ai-service`.
 
 ## 6. Tests
 
@@ -148,7 +148,7 @@ backend real con retriever falso (`RetrievalRequest` con `chunk_types=["historic
 
 ```powershell
 # 0. Variables: OPENAI_API_KEY y ESTIMATE_API_KEY en .env (opcional AGENT_*). Tras tocar .env en Docker:
-docker compose up -d --force-recreate ai_service
+docker compose up -d --force-recreate ai-service
 
 # 1. Stack arriba + corpus de tareas ingerido (las horas salen de los chunks historical_task)
 docker compose up --build -d
@@ -177,13 +177,13 @@ visible en `RESULT` y `budget_id` citados que aparecen en los `closest:` de las 
 
 ```powershell
 # Todo el backend en tiempo real
-docker compose logs -f ai_service
+docker compose logs -f ai-service
 
 # Solo los eventos del agente
-docker compose logs -f ai_service | Select-String "agent_"
+docker compose logs -f ai-service | Select-String "agent_"
 
 # Empezar desde las últimas líneas, sin el histórico
-docker compose logs -f --tail 0 ai_service
+docker compose logs -f --tail 0 ai-service
 ```
 
 ## 11. Ejecución real `trace_complex_03_OK.txt` y endurecimiento posterior

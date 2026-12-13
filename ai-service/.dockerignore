@@ -1,0 +1,19 @@
+.env
+.env.*
+!.env.example
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.ruff_cache
+.mypy_cache
+*.egg-info
+dist
+build
+tests
+# evals/ IS copied (session 10 evaluation script runs in the container); not its generated PDFs
+evals/stress/fixtures/generated
+output_examples.txt
+Dockerfile
+.dockerignore

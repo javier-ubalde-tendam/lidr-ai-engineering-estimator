@@ -10,18 +10,18 @@ autenticación, rate limiting, idempotencia, `X-Request-ID`, Streamlit. `/search
 
 | Pieza | Fichero |
 | --- | --- |
-| Migración `content_tsv` (generada) + índice GIN | [alembic/versions/0002_chunks_content_tsv_fts.py](../../alembic/versions/0002_chunks_content_tsv_fts.py) |
-| Modelo ORM (`Computed`, índice GIN, `TEXT_SEARCH_CONFIG`) | [app/generation/rag/store/models.py](../../app/generation/rag/store/models.py) |
-| Store de solo lectura (k-NN con umbral + rama léxica) | [app/generation/rag/store.py](../../app/generation/rag/store.py) |
-| RRF (función pura) | [app/generation/rag/retrieval/fusion.py](../../app/generation/rag/retrieval/fusion.py) |
-| Cross-encoder (carga perezosa) | [app/generation/rag/retrieval/reranker.py](../../app/generation/rag/retrieval/reranker.py) |
-| Puerta de entrada del reranker | [app/generation/rag/retrieval/verify_reranker.py](../../app/generation/rag/retrieval/verify_reranker.py) |
-| `retrieve()` (las 4 configuraciones) | [app/generation/rag/retrieval/pipeline.py](../../app/generation/rag/retrieval/pipeline.py) |
-| Endpoint `POST /v1/retrieval/search` | [app/api/routers/retrieval.py](../../app/api/routers/retrieval.py) |
-| Golden set + revisión humana | [evals/golden_retrieval.json](../../evals/golden_retrieval.json), [evals/GOLDEN_SET_REVIEW.md](../../evals/GOLDEN_SET_REVIEW.md) |
-| Métrica Precision@5 y percentiles | [evals/retrieval_metrics.py](../../evals/retrieval_metrics.py) |
-| Script de medición | [scripts/eval_retrieval_s10.py](../../scripts/eval_retrieval_s10.py) |
-| Resultados (generados, no editar) | [evals/retrieval_s10_results.md](../../evals/retrieval_s10_results.md), [.json](../../evals/retrieval_s10_results.json) |
+| Migración `content_tsv` (generada) + índice GIN | [alembic/versions/0002_chunks_content_tsv_fts.py](../../ai-service/alembic/versions/0002_chunks_content_tsv_fts.py) |
+| Modelo ORM (`Computed`, índice GIN, `TEXT_SEARCH_CONFIG`) | [app/generation/rag/store/models.py](../../ai-service/app/generation/rag/store/models.py) |
+| Store de solo lectura (k-NN con umbral + rama léxica) | [app/generation/rag/store.py](../../ai-service/app/generation/rag/store.py) |
+| RRF (función pura) | [app/generation/rag/retrieval/fusion.py](../../ai-service/app/generation/rag/retrieval/fusion.py) |
+| Cross-encoder (carga perezosa) | [app/generation/rag/retrieval/reranker.py](../../ai-service/app/generation/rag/retrieval/reranker.py) |
+| Puerta de entrada del reranker | [app/generation/rag/retrieval/verify_reranker.py](../../ai-service/app/generation/rag/retrieval/verify_reranker.py) |
+| `retrieve()` (las 4 configuraciones) | [app/generation/rag/retrieval/pipeline.py](../../ai-service/app/generation/rag/retrieval/pipeline.py) |
+| Endpoint `POST /v1/retrieval/search` | [app/api/routers/retrieval.py](../../ai-service/app/api/routers/retrieval.py) |
+| Golden set + revisión humana | [evals/golden_retrieval.json](../../ai-service/evals/golden_retrieval.json), [evals/GOLDEN_SET_REVIEW.md](../../ai-service/evals/GOLDEN_SET_REVIEW.md) |
+| Métrica Precision@5 y percentiles | [evals/retrieval_metrics.py](../../ai-service/evals/retrieval_metrics.py) |
+| Script de medición | [scripts/eval_retrieval_s10.py](../../ai-service/scripts/eval_retrieval_s10.py) |
+| Resultados (generados, no editar) | [evals/retrieval_s10_results.md](../../ai-service/evals/retrieval_s10_results.md), [.json](../../ai-service/evals/retrieval_s10_results.json) |
 
 ## Decisiones de diseño
 
@@ -88,8 +88,8 @@ autenticación, rate limiting, idempotencia, `X-Request-ID`, Streamlit. `/search
 
 2. **Variables de entorno** (si el body no trae `search_mode`/`rerank`): en `.env`
    `RETRIEVAL_SEARCH_MODE=hybrid` y `RERANKER_ENABLED=true`, y después
-   `docker compose up -d --force-recreate ai_service` (`Settings` se lee al arrancar el contenedor).
-3. **Script de medición:** `docker compose exec ai_service python scripts/eval_retrieval_s10.py --config D`
+   `docker compose up -d --force-recreate ai-service` (`Settings` se lee al arrancar el contenedor).
+3. **Script de medición:** `docker compose exec ai-service python scripts/eval_retrieval_s10.py --config D`
    (o `--config all`, el valor por defecto).
 
 La respuesta incluye `search_mode`, `rerank`, `search_time_ms` (sin el embedding), `vector_hits`,
@@ -98,15 +98,15 @@ La respuesta incluye `search_mode`, `rerank`, `search_time_ms` (sin el embedding
 Puerta de entrada del reranker (exit 0 = listo, 1 = no carga, 2 = ranking incorrecto):
 
 ```powershell
-docker compose exec ai_service python -m app.generation.rag.retrieval.verify_reranker
+docker compose exec ai-service python -m app.generation.rag.retrieval.verify_reranker
 ```
 
 ## Resultados (ejecución real, 2026-11-08)
 
-`docker compose exec ai_service python scripts/eval_retrieval_s10.py` (5 consultas, 1 calentamiento
+`docker compose exec ai-service python scripts/eval_retrieval_s10.py` (5 consultas, 1 calentamiento
 + 5 ejecuciones medidas por consulta y configuración; CPU x86_64, 12 vCPU de Docker Desktop; 17
 documentos / 60 chunks; `recall_k=50`, `rrf_k=60`, `LEXICAL_MATCH_MODE=or`, umbral 2.0). Copiado tal
-cual de [evals/retrieval_s10_results.md](../../evals/retrieval_s10_results.md):
+cual de [evals/retrieval_s10_results.md](../../ai-service/evals/retrieval_s10_results.md):
 
 | Config | Búsqueda | Reranking | Precision@5 | Latencia media (ms) | p50 | p95 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -163,14 +163,14 @@ GPU, la conclusión podría cambiar. Por eso todo sigue siendo conmutable sin to
 
 ## Tests
 
-- Unitarios (`uv run pytest`): RRF ([test_rrf_fusion.py](../../tests/generation/rag/test_rrf_fusion.py)),
-  reranker con modelo falso ([test_reranker.py](../../tests/generation/rag/test_reranker.py)),
-  composición de A/B/C/D y precedencia ([test_hybrid_retrieve.py](../../tests/generation/rag/test_hybrid_retrieve.py)),
-  endpoint ([test_retrieval_endpoint.py](../../tests/test_retrieval_endpoint.py)), métrica y forma del
-  golden set ([test_retrieval_metrics.py](../../tests/test_retrieval_metrics.py)) y coherencia de la
-  configuración FTS entre migración y modelo ([test_db_layer.py](../../tests/test_db_layer.py)).
+- Unitarios (`uv run pytest`): RRF ([test_rrf_fusion.py](../../ai-service/tests/generation/rag/test_rrf_fusion.py)),
+  reranker con modelo falso ([test_reranker.py](../../ai-service/tests/generation/rag/test_reranker.py)),
+  composición de A/B/C/D y precedencia ([test_hybrid_retrieve.py](../../ai-service/tests/generation/rag/test_hybrid_retrieve.py)),
+  endpoint ([test_retrieval_endpoint.py](../../ai-service/tests/test_retrieval_endpoint.py)), métrica y forma del
+  golden set ([test_retrieval_metrics.py](../../ai-service/tests/test_retrieval_metrics.py)) y coherencia de la
+  configuración FTS entre migración y modelo ([test_db_layer.py](../../ai-service/tests/test_db_layer.py)).
 - Integración (`uv run pytest -m integration`, BD `estimator_test`):
-  [test_lexical_search_db.py](../../tests/integration/test_lexical_search_db.py). Comprueba la columna
+  [test_lexical_search_db.py](../../ai-service/tests/integration/test_lexical_search_db.py). Comprueba la columna
   generada y el índice GIN, el relleno automático, que **OR devuelve filas donde AND no**, el orden por
   cobertura, el `tsquery` vacío, el umbral de `search_filtered` y `downgrade`/`upgrade` sobre una tabla
   con datos.

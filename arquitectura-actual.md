@@ -1,5 +1,9 @@
 # Diagnóstico arquitectónico — Sesión 09 (pre-work)
 
+> **Nota (Sesión 15):** este diagnóstico es una foto de la Sesión 09. Desde la Sesión 15 el código
+> del servicio IA está en `ai-service/`, Streamlit en `frontend/` y la topología es la de
+> [docs/deployment-local.md](docs/deployment-local.md) (solo el puerto 8501 publicado).
+
 ---
 
 ## 1. Diagrama de la arquitectura actual
@@ -96,7 +100,7 @@ Lectura del diagrama:
 ## 2. Trace anotado de `02_ambiguous.txt`
 
 Estado del corpus durante el trace (comandos ejecutados tras `docker compose up --build -d` y
-`docker compose run --rm ai_service python query_examples.py`, que ingirió 2 presupuestos nuevos y
+`docker compose run --rm ai-service python query_examples.py`, que ingirió 2 presupuestos nuevos y
 dio 409 en los otros 15):
 
 ```powershell

@@ -137,8 +137,8 @@ fusión round-robin, decay temporal, `advanced_pipeline`, augmentation/hallucina
 ```powershell
 # 1. Claves locales (una vez) en .env: RETRIEVAL_API_KEY y ESTIMATE_API_KEY (ver README)
 docker compose up --build -d                       # migra a head y arranca el stack
-docker compose exec -T ai_service alembic current
-docker compose exec -T ai_service alembic check
+docker compose exec -T ai-service alembic current
+docker compose exec -T ai-service alembic check
 
 # 2. Tests
 uv sync --extra dev --no-install-package scikit-network   # (Windows) evita compilar scikit-network

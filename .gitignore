@@ -34,4 +34,4 @@ Thumbs.db
 reference/
 
 # PDFs sintéticos del stress test (se regeneran con evals.stress.fixtures.build_pdfs)
-evals/stress/fixtures/generated/
+ai-service/evals/stress/fixtures/generated/

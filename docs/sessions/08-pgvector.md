@@ -13,18 +13,18 @@ docker compose config --quiet
 docker compose up --build -d
 docker compose ps
 docker compose exec -T postgres psql -U estimator -d estimator -c "SELECT version();"
-docker compose exec -T ai_service alembic current
-docker compose exec -T ai_service alembic check
+docker compose exec -T ai-service alembic current
+docker compose exec -T ai-service alembic check
 docker compose exec -T postgres psql -U estimator -d estimator -c "SELECT extname FROM pg_extension WHERE extname = 'vector';"
-docker compose run --rm ai_service python query_examples.py
+docker compose run --rm ai-service python query_examples.py
 docker compose exec -T postgres psql -U estimator -d estimator -c "SELECT (SELECT count(*) FROM documents) AS documents, (SELECT count(*) FROM chunks) AS chunks;"
 ```
 
 Informe a fichero (el contenedor de `run --rm` se destruye, por eso se usa `exec` + `cp`):
 
 ```powershell
-docker compose exec -T ai_service python query_examples.py --output /app/output_examples.txt
-docker compose cp ai_service:/app/output_examples.txt ./output_examples.txt
+docker compose exec -T ai-service python query_examples.py --output /app/output_examples.txt
+docker compose cp ai-service:/app/output_examples.txt ./output_examples.txt
 ```
 
 Parar sin perder datos: `docker compose down` (nunca `-v`: borraría los volúmenes `lidr-postgres-data` y
@@ -32,14 +32,17 @@ Parar sin perder datos: `docker compose down` (nunca `-v`: borraría los volúme
 
 ## Compose jerárquico
 
+> Histórico: desde la Sesión 15 hay un único `docker-compose.yml`
+> (ver [deployment-local.md](../deployment-local.md)).
+
 `docker-compose.yml` solo contiene `include` de `docker/infra`, `docker/backend` y `docker/frontend`.
 Cada archivo incluido resuelve sus rutas relativas desde su propio directorio (por eso el build usa
 `context: ../..` y el `env_file` es `../../.env`). Todos comparten la red por defecto del proyecto, y
 no se fija `name:` para mantener el volumen `lidr-ai-engineering-estimator_lidr-redis-data` existente.
 
-- `ai_service`: `alembic upgrade head && exec uvicorn ...` (Uvicorn solo arranca si la migración termina
+- `ai-service`: `alembic upgrade head && exec uvicorn ...` (Uvicorn solo arranca si la migración termina
   bien); espera a `redis` y `postgres` sanos; healthcheck con `urllib` (la imagen no trae `curl`).
-- `frontend`: Streamlit con `API_BASE_URL=http://ai_service:8000`; espera al backend sano.
+- `frontend`: Streamlit con `AI_SERVICE_URL=http://ai-service:8000`; espera al backend sano.
 - La imagen no define `ENTRYPOINT`, así que `python query_examples.py` se ejecuta tal cual con `run`.
 - El virtualenv vive en `/opt/venv` (fuera de `/app`), el vocabulario de tiktoken se descarga al construir
   la imagen y el proceso corre como usuario no root `app` (`/app` escribible por él).
@@ -94,7 +97,7 @@ curl.exe -s -X POST http://localhost:8000/search -H "Content-Type: application/j
 
 ### 3. Script de ejemplo (ingesta + 5 consultas)
 
-`docker compose run --rm ai_service python query_examples.py`
+`docker compose run --rm ai-service python query_examples.py`
 Es idempotente: una segunda ejecución muestra 17 × 409.
 
 ### 4. Streamlit
@@ -124,7 +127,7 @@ URL JDBC equivalente: jdbc:postgresql://localhost:5432/estimator
 
 - Primero debemos obtener el emmbedding del texto a buscar:
 
-`docker compose exec -T ai_service python -c "import json; from app.dependencies import get_embedder as g; print(json.dumps(g().embed_one('REST API with OAuth authentication for fintech sector')))" > "C:\Temp\embedding.json"`
+`docker compose exec -T ai-service python -c "import json; from app.dependencies import get_embedder as g; print(json.dumps(g().embed_one('REST API with OAuth authentication for fintech sector')))" > "C:\Temp\embedding.json"`
 
 - SQL de ejemplo (recorto el valor del embedding)
 
@@ -149,7 +152,7 @@ uv run pytest -m integration     # requiere: docker compose up -d postgres
 
 ### 7. Logs si algo falla
 
-`docker compose logs -f ai_service`
+`docker compose logs -f ai-service`
 
 Un 500 con Embedding service error suele indicar un problema con OPENAI_API_KEY; Database error indica un problema con Postgres.
 

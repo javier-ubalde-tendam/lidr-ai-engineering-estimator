@@ -145,7 +145,7 @@ de los argumentos canónicos, nunca los argumentos) y `result_summary` (más `du
 uv run python scripts/run_supervisor_s14.py --memory --stub 2>&1 | Select-String "agent_action|agent_privilege_denied|supervisor_route"
 
 # Docker, con APP_ENV=production (JSON), filtrando por estimation_id
-docker compose logs ai_service --no-log-prefix | ForEach-Object { try { $_ | ConvertFrom-Json } catch {} } |
+docker compose logs ai-service --no-log-prefix | ForEach-Object { try { $_ | ConvertFrom-Json } catch {} } |
   Where-Object { $_.event -eq "agent_action" -and $_.estimation_id -eq "<id>" } |
   ForEach-Object { "{0} {1} {2} {3} {4}" -f $_.step, $_.agent, $_.tool, $_.outcome, $_.result_summary }
 ```
@@ -159,7 +159,7 @@ Spans: `supervisor: route` (un por decisión, con `next_agent` y `source`), `age
 `gate: human_review_gate`, más los de FastAPI, `httpx` y `asyncpg` de la S13. El script envuelve la ejecución en un span
 raíz `supervisor_s14_run`, de modo que las dos mitades (arranque y reanudación) están en **una** traza. Con la API, cada
 petición (`POST …/supervisor` y `POST …/resume`) es su propia traza: el `estimation_id` aparece como atributo de los
-spans de agente. Ver los pasos para sacar el enlace en [exercises/session-14/README.md](../../exercises/session-14/README.md).
+spans de agente. Ver los pasos para sacar el enlace en [exercises/session-14/README.md](../../ai-service/exercises/session-14/README.md).
 
 ## Limitaciones conocidas
 

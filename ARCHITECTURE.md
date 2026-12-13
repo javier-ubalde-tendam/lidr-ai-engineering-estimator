@@ -4,7 +4,16 @@ Este documento es el **contrato de arquitectura** del servicio (adaptado del de 
 referencia del profesor a este proyecto). El código de cada sesión nueva debe respetarlo. Si una
 pieza no encaja en ninguna capa, primero se decide dónde vive (y se actualiza este documento), no se
 crea otra carpeta suelta en la raíz. Las reglas de dependencias las **vigila un test**:
-[tests/test_layering.py](tests/test_layering.py) recorre `app/` con `ast` y falla si un import las viola.
+[ai-service/tests/test_layering.py](ai-service/tests/test_layering.py) recorre `app/` con `ast` y falla si un import las viola.
+
+## 0. Topología de despliegue (Sesión 15)
+
+Dos servicios autocontenidos orquestados por `docker-compose.yml`: `frontend/` (Streamlit, único
+puerto publicado) y `ai-service/` (FastAPI), que habla con `postgres` (pgvector) y `redis`. El
+frontend no importa `app.*`: se comunica por HTTP con la cabecera `X-Service-Token`
+(`app/api/service_token.py`) y copia el contrato en `frontend/contracts.py`, vigilado por
+`ai-service/tests/test_frontend_contracts.py`. **Las rutas `app/` de este documento son relativas a
+`ai-service/`.** Detalle en [docs/deployment-local.md](docs/deployment-local.md).
 
 ## 1. Las tres arquitecturas de IA (y por qué componen)
 

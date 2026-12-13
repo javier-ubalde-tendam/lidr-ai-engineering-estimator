@@ -1,0 +1,186 @@
+Evidencias de la Sesión 15 (salida real de las comprobaciones de docs/deployment-local.md)
+Fecha: 2026-12-13. Comandos ejecutados desde la raíz del repositorio. No contiene secretos.
+
+===== Comprobación 1: los cuatro servicios =====
+
+$ docker compose ps --format "table {{.Service}}\t{{.Status}}\t{{.Ports}}"
+SERVICE      STATUS                    PORTS
+ai-service   Up 30 seconds (healthy)   8000/tcp
+frontend     Up 20 seconds (healthy)   0.0.0.0:8501->8501/tcp, [::]:8501->8501/tcp
+postgres     Up 36 seconds (healthy)   5432/tcp
+redis        Up 36 seconds (healthy)   6379/tcp
+[exit 0]
+
+===== Comprobación 2: el frontend responde en el host =====
+
+$ curl -s -i --max-time 5 http://localhost:8501/_stcore/health
+HTTP/1.1 200 OK
+date: Sun, 13 Dec 2026 20:09:17 GMT
+server: uvicorn
+content-length: 2
+content-type: text/plain; charset=utf-8
+cache-control: no-cache
+
+ok[exit 0]
+
+
+===== Comprobación 3: ai-service no expuesto y protegido por token =====
+
+$ curl -sS --max-time 3 http://localhost:8000/health
+curl: (7) Failed to connect to localhost:8000 after 1 ms: Could not connect to server
+[exit 7]
+
+$ docker compose exec -T frontend python -c "import urllib.request;print(urllib.request.urlopen('http://ai-service:8000/health').read())"
+b'{"status":"ok!","environment":"development","llm":"openai"}'
+[exit 0]
+
+$ docker compose exec -T frontend python -c "import os,httpx;u='http://ai-service:8000/api/v1/estimate';print('sin token:',httpx.post(u,json={}).status_code);print('con token:',httpx.post(u,json={},headers={'X-Service-Token':os.environ['AI_SERVICE_TOKEN']}).status_code)"
+sin token: 401
+con token: 422
+[exit 0]
+
+===== Comprobación 4: una estimación frontend -> ai-service (con token) =====
+
+$ docker compose exec -T frontend python -c "from api_client import build_client;from settings import get_settings;r=build_client(get_settings()).post('/api/v1/estimate',json={'description':'Portal web de reservas para un gimnasio con pagos online','project_type':'web_saas','detail_level':'summary','output_format':'phases_table'},timeout=90);print(r.status_code,r.json())"
+200 {'result': {'summary': 'Out of scope: the description lacks details on features, user roles, and workflows, making it impossible to estimate accurately.', 'confidence_pct': 20, 'phases': [{'name': 'Not estimated', 'duration_weeks': 1, 'cost_eur': 0, 'summary': 'Cannot be sized without more information.'}], 'total_duration_weeks': 1, 'total_cost_eur': 0}, 'prompt_version': 'v2', 'cached': False}
+[exit 0]
+
+$ docker compose logs ai-service --no-log-prefix --since 2026-12-13T20:09:19Z | grep -v '/health' | sed 's/\x1b\[[0-9;]*m//g'
+2026-12-13T20:09:19.474506Z [warning  ] service_token_rejected         method=POST path=/api/v1/estimate reason=missing request_id=95b91613-4914-47b6-9dfc-b849b05c96a9
+INFO:     172.18.0.5:54822 - "POST /api/v1/estimate HTTP/1.1" 401 Unauthorized
+INFO:     172.18.0.5:54832 - "POST /api/v1/estimate HTTP/1.1" 422 Unprocessable Entity
+HTTP Request: POST https://api.openai.com/v1/moderations "HTTP/1.1 200 OK"
+2026-12-13T20:09:22.278417Z [info     ] llm_call_started               description='Portal web de reservas pa...' detail_level=summary model_requested=gpt-4o-mini output_format=phases_table prompt_version=v2 provider=openai request_id=4e8b4870-9927-42b9-81d1-25cba2f680a3 tokens_input_estimated=2231
+20:09:22 - LiteLLM:INFO: utils.py:4004 - 
+LiteLLM completion() model= gpt-4o-mini; provider = openai
+
+LiteLLM completion() model= gpt-4o-mini; provider = openai
+20:09:25 - LiteLLM:INFO: utils.py:1652 - Wrapper: Completed Call, calling success_handler
+Wrapper: Completed Call, calling success_handler
+2026-12-13T20:09:25.133442Z [info     ] llm_call_completed             cost_usd=0.000422 finish_reason=tool_calls latency_ms=2854 model=gpt-4o-mini provider=openai purpose=estimation request_id=4e8b4870-9927-42b9-81d1-25cba2f680a3 tokens_in=2499 tokens_out=78
+INFO:     172.18.0.5:54836 - "POST /api/v1/estimate HTTP/1.1" 200 OK
+[exit 0]
+
+Nota sobre la comprobación 4: POST /api/v1/estimate (bloqueante) no usa cachés ni retrieval por diseño
+(ver EstimationService), así que sus logs solo muestran moderación + llamada a gpt-4o-mini. Que
+ai-service alcanza pgvector y Redis se comprueba a continuación sin coste de LLM.
+
+$ docker compose exec -T postgres psql -U estimator -d estimator -c "SELECT id, embedding <=> (SELECT embedding FROM budget_chunks ORDER BY id LIMIT 1) AS distance FROM budget_chunks ORDER BY distance LIMIT 3;"
+ id |      distance       
+----+---------------------
+  1 |                   0
+  2 | 0.08806397727168513
+  3 | 0.11505417353597469
+(3 rows)
+
+[exit 0]
+
+$ docker compose exec -T ai-service python -c "import redis,os;r=redis.from_url(os.environ['REDIS_URL']);print('redis ping:',r.ping(),'keys:',r.dbsize())"
+redis ping: True keys: 0
+[exit 0]
+
+$ docker compose exec -T frontend python -c "from api_client import build_client;from settings import get_settings;r=build_client(get_settings()).post('/api/v1/estimate/prompt-preview',json={'description':'Portal web de reservas para un gimnasio con pagos online','project_type':'web_saas','detail_level':'summary','output_format':'phases_table'});print(r.status_code,sorted(r.json()))"
+200 ['system_prompt', 'user_prompt']
+[exit 0]
+
+===== Comprobación 5: down / up sin pasos manuales =====
+
+$ docker compose exec -T postgres psql -U estimator -d estimator -c "SELECT (SELECT count(*) FROM documents) AS documents, (SELECT count(*) FROM budget_chunks) AS budget_chunks;"
+ documents | budget_chunks 
+-----------+---------------
+        77 |          1603
+(1 row)
+
+[exit 0]
+
+$ docker compose down 2>&1
+ Container lidr-ai-engineering-estimator-frontend-1 Stopping 
+ Container lidr-ai-engineering-estimator-frontend-1 Stopped 
+ Container lidr-ai-engineering-estimator-frontend-1 Removing 
+ Container lidr-ai-engineering-estimator-frontend-1 Removed 
+ Container lidr-ai-engineering-estimator-ai-service-1 Stopping 
+ Container lidr-ai-engineering-estimator-ai-service-1 Stopped 
+ Container lidr-ai-engineering-estimator-ai-service-1 Removing 
+ Container lidr-ai-engineering-estimator-ai-service-1 Removed 
+ Container lidr-ai-engineering-estimator-postgres-1 Stopping 
+ Container lidr-ai-engineering-estimator-redis-1 Stopping 
+ Container lidr-ai-engineering-estimator-redis-1 Stopped 
+ Container lidr-ai-engineering-estimator-redis-1 Removing 
+ Container lidr-ai-engineering-estimator-redis-1 Removed 
+ Container lidr-ai-engineering-estimator-postgres-1 Stopped 
+ Container lidr-ai-engineering-estimator-postgres-1 Removing 
+ Container lidr-ai-engineering-estimator-postgres-1 Removed 
+ Network lidr-ai-engineering-estimator_default Removing 
+ Network lidr-ai-engineering-estimator_default Removed 
+[exit 0]
+
+$ docker compose up -d --wait --wait-timeout 300 2>&1
+ Network lidr-ai-engineering-estimator_default Creating 
+ Network lidr-ai-engineering-estimator_default Created 
+ Container lidr-ai-engineering-estimator-redis-1 Creating 
+ Container lidr-ai-engineering-estimator-postgres-1 Creating 
+ Container lidr-ai-engineering-estimator-redis-1 Created 
+ Container lidr-ai-engineering-estimator-postgres-1 Created 
+ Container lidr-ai-engineering-estimator-ai-service-1 Creating 
+ Container lidr-ai-engineering-estimator-ai-service-1 Created 
+ Container lidr-ai-engineering-estimator-frontend-1 Creating 
+ Container lidr-ai-engineering-estimator-frontend-1 Created 
+ Container lidr-ai-engineering-estimator-postgres-1 Starting 
+ Container lidr-ai-engineering-estimator-redis-1 Starting 
+ Container lidr-ai-engineering-estimator-postgres-1 Started 
+ Container lidr-ai-engineering-estimator-postgres-1 Waiting 
+ Container lidr-ai-engineering-estimator-redis-1 Started 
+ Container lidr-ai-engineering-estimator-redis-1 Waiting 
+ Container lidr-ai-engineering-estimator-redis-1 Healthy 
+ Container lidr-ai-engineering-estimator-postgres-1 Healthy 
+ Container lidr-ai-engineering-estimator-ai-service-1 Starting 
+ Container lidr-ai-engineering-estimator-ai-service-1 Started 
+ Container lidr-ai-engineering-estimator-ai-service-1 Waiting 
+ Container lidr-ai-engineering-estimator-ai-service-1 Healthy 
+ Container lidr-ai-engineering-estimator-frontend-1 Starting 
+ Container lidr-ai-engineering-estimator-frontend-1 Started 
+ Container lidr-ai-engineering-estimator-frontend-1 Waiting 
+ Container lidr-ai-engineering-estimator-ai-service-1 Waiting 
+ Container lidr-ai-engineering-estimator-postgres-1 Waiting 
+ Container lidr-ai-engineering-estimator-redis-1 Waiting 
+ Container lidr-ai-engineering-estimator-postgres-1 Healthy 
+ Container lidr-ai-engineering-estimator-redis-1 Healthy 
+ Container lidr-ai-engineering-estimator-ai-service-1 Healthy 
+ Container lidr-ai-engineering-estimator-frontend-1 Healthy 
+[exit 0]
+
+$ docker compose ps --format "table {{.Service}}\t{{.Status}}\t{{.Ports}}"
+SERVICE      STATUS                    PORTS
+ai-service   Up 17 seconds (healthy)   8000/tcp
+frontend     Up 6 seconds (healthy)    0.0.0.0:8501->8501/tcp, [::]:8501->8501/tcp
+postgres     Up 22 seconds (healthy)   5432/tcp
+redis        Up 22 seconds (healthy)   6379/tcp
+[exit 0]
+
+$ docker compose exec -T postgres psql -U estimator -d estimator -c "SELECT (SELECT count(*) FROM documents) AS documents, (SELECT count(*) FROM budget_chunks) AS budget_chunks;"
+ documents | budget_chunks 
+-----------+---------------
+        77 |          1603
+(1 row)
+
+[exit 0]
+
+===== El frontend no lleva código del servicio IA ni la clave del LLM =====
+
+$ docker compose exec -T frontend env | grep -c OPENAI
+0
+[exit 1]
+
+$ docker compose exec -T frontend sh -c "ls /app; test ! -d /app/app && echo sin-app/"
+api_client.py
+contracts.py
+requirements.txt
+samples
+settings.py
+streamlit_app.py
+sin-app/
+[exit 0]
+
+===== Comprobación manual de la UI =====
+Con la UI en http://localhost:8501, el modo "Conversación" creó una sesión y leyó su estado
+(POST /sessions y GET /sessions/{id} en ai-service, con X-Service-Token, sin llamadas al LLM).

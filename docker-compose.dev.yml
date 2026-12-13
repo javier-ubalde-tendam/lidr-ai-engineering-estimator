@@ -1,0 +1,37 @@
+# Override de DESARROLLO: solo una comodidad local. El entregable es docker-compose.yml (estricto).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+#
+# Publica los puertos internos en el host (Swagger en :8000/docs, tests de integración contra
+# localhost:5432, RedisInsight contra localhost:6379) y recarga el código al editarlo.
+
+services:
+  ai-service:
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./ai-service/app:/app/app
+    environment:
+      # Los eventos de fichero no cruzan el bind mount desde Windows/macOS: se sondea
+      WATCHFILES_FORCE_POLLING: "true"
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
+  frontend:
+    volumes:
+      - ./frontend:/app
+    command:
+      - streamlit
+      - run
+      - streamlit_app.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+      - --server.runOnSave=true
+      - --server.fileWatcherType=poll
+
+  postgres:
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+
+  redis:
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
