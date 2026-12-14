@@ -1,0 +1,109 @@
+(lidr-ai-engineering-estimator) PS C:\Workspaces\lidr-ai-engineering-estimator> docker compose logs -f ai-service
+ai-service-1  | INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+ai-service-1  | INFO  [alembic.runtime.migration] Will assume transactional DDL.
+ai-service-1  | INFO:     Started server process [1]
+ai-service-1  | INFO:     Waiting for application startup.
+ai-service-1  | 2026-12-14T09:48:51.783850Z [info     ] catalog_loaded                 sources_included=1 sources_total=3 version=1.0.0
+ai-service-1  | 2026-12-14T09:48:52.079723Z [info     ] graph_ready                   
+ai-service-1  | 2026-12-14T09:48:52.083240Z [info     ] supervisor_graph_ready        
+ai-service-1  | INFO:     Application startup complete.
+ai-service-1  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+ai-service-1  | INFO:     127.0.0.1:46858 - "GET /health HTTP/1.1" 200 OK
+ai-service-1  | INFO:     127.0.0.1:59438 - "GET /health HTTP/1.1" 200 OK
+ai-service-1  | INFO:     127.0.0.1:43080 - "GET /health HTTP/1.1" 200 OK
+ai-service-1  | INFO:     127.0.0.1:36660 - "GET /health HTTP/1.1" 200 OK
+ai-service-1  | INFO:     127.0.0.1:48668 - "GET /health HTTP/1.1" 200 OK
+ai-service-1  | INFO:     127.0.0.1:45276 - "GET /health HTTP/1.1" 200 OK
+ai-service-1  | INFO:     127.0.0.1:46810 - "GET /health HTTP/1.1" 200 OK
+ai-service-1  | INFO:     127.0.0.1:45020 - "GET /health HTTP/1.1" 200 OK
+ai-service-1  | INFO:     127.0.0.1:50152 - "GET /health HTTP/1.1" 200 OK
+ai-service-1  | INFO:     127.0.0.1:35558 - "GET /health HTTP/1.1" 200 OK
+ai-service-1  | INFO:     127.0.0.1:42366 - "GET /health HTTP/1.1" 200 OK
+ai-service-1  | INFO:     127.0.0.1:41012 - "GET /health HTTP/1.1" 200 OK
+ai-service-1  | INFO:     127.0.0.1:33280 - "GET /health HTTP/1.1" 200 OK
+ai-service-1  | INFO:     127.0.0.1:35116 - "GET /health HTTP/1.1" 200 OK
+ai-service-1  | 09:51:12 - LiteLLM:INFO: utils.py:4004 - 
+ai-service-1  | LiteLLM completion() model= gpt-4o-mini; provider = openai
+ai-service-1  | 
+ai-service-1  | LiteLLM completion() model= gpt-4o-mini; provider = openai
+ai-service-1  | INFO:     127.0.0.1:43192 - "GET /health HTTP/1.1" 200 OK
+ai-service-1  | 09:51:16 - LiteLLM:INFO: utils.py:1652 - Wrapper: Completed Call, calling success_handler
+ai-service-1  | Wrapper: Completed Call, calling success_handler
+ai-service-1  | 2026-12-14T09:51:16.063585Z [info     ] llm_call_completed             cost_usd=8.4e-05 finish_reason=tool_calls latency_ms=3582 model=gpt-4o-mini provider=openai purpose=supervisor_route request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 tokens_in=422 tokens_out=34
+ai-service-1  | 2026-12-14T09:51:16.064488Z [info     ] agent_action                   action=model:route agent=supervisor args_digest=5f4f84efef6a duration_ms=3585 estimation_id=18259fe5-5e38-4f05-8b96-6a4192f7b918 outcome=ok request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 result_summary='-> requirements_extractor (llm)' step=0 tool=None
+ai-service-1  | 2026-12-14T09:51:16.064796Z [info     ] supervisor_route               estimation_id=18259fe5-5e38-4f05-8b96-6a4192f7b918 next_agent=requirements_extractor reason='The transcript is available but no requirements or components have been extracted yet, so extraction must occur next.' request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 source=llm step=0
+ai-service-1  | 09:51:16 - LiteLLM:INFO: utils.py:4004 - 
+ai-service-1  | LiteLLM completion() model= gpt-4o-mini; provider = openai
+ai-service-1  | 
+ai-service-1  | LiteLLM completion() model= gpt-4o-mini; provider = openai
+ai-service-1  | 09:51:20 - LiteLLM:INFO: utils.py:1652 - Wrapper: Completed Call, calling success_handler
+ai-service-1  | Wrapper: Completed Call, calling success_handler
+ai-service-1  | 2026-12-14T09:51:20.182506Z [info     ] llm_call_completed             cost_usd=0.000227 finish_reason=tool_calls latency_ms=4105 model=gpt-4o-mini provider=openai purpose=supervisor_extract_requirements request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 tokens_in=694 tokens_out=204
+ai-service-1  | 2026-12-14T09:51:20.182873Z [info     ] agent_action                   action=model:extract_requirements agent=requirements_extractor args_digest=3f4ad287b8c8 duration_ms=4109 estimation_id=18259fe5-5e38-4f05-8b96-6a4192f7b918 outcome=ok request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 result_summary='11 requirements extracted' step=0 tool=None
+ai-service-1  | 09:51:20 - LiteLLM:INFO: utils.py:4004 - 
+ai-service-1  | LiteLLM completion() model= gpt-4o-mini; provider = openai
+ai-service-1  | 
+ai-service-1  | LiteLLM completion() model= gpt-4o-mini; provider = openai
+ai-service-1  | 09:51:22 - LiteLLM:INFO: utils.py:1652 - Wrapper: Completed Call, calling success_handler
+ai-service-1  | Wrapper: Completed Call, calling success_handler
+ai-service-1  | 2026-12-14T09:51:22.437974Z [info     ] llm_call_completed             cost_usd=0.000105 finish_reason=tool_calls latency_ms=2251 model=gpt-4o-mini provider=openai purpose=supervisor_classify_components request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 tokens_in=379 tokens_out=81
+ai-service-1  | 2026-12-14T09:51:22.438345Z [info     ] agent_action                   action=model:classify_components agent=requirements_extractor args_digest=9da46a8e958c duration_ms=2254 estimation_id=18259fe5-5e38-4f05-8b96-6a4192f7b918 outcome=ok request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 result_summary='6 components classified' step=0 tool=None
+ai-service-1  | 09:51:22 - LiteLLM:INFO: utils.py:4004 - 
+ai-service-1  | LiteLLM completion() model= gpt-4o-mini; provider = openai
+ai-service-1  | 
+ai-service-1  | LiteLLM completion() model= gpt-4o-mini; provider = openai
+ai-service-1  | 09:51:23 - LiteLLM:INFO: utils.py:1652 - Wrapper: Completed Call, calling success_handler
+ai-service-1  | Wrapper: Completed Call, calling success_handler
+ai-service-1  | 2026-12-14T09:51:23.713002Z [info     ] llm_call_completed             cost_usd=8.3e-05 finish_reason=tool_calls latency_ms=1270 model=gpt-4o-mini provider=openai purpose=supervisor_route request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 tokens_in=424 tokens_out=33
+ai-service-1  | 2026-12-14T09:51:23.713920Z [info     ] agent_action                   action=model:route agent=supervisor args_digest=8d6ee59654f9 duration_ms=1272 estimation_id=18259fe5-5e38-4f05-8b96-6a4192f7b918 outcome=ok request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 result_summary='-> budget_searcher (llm)' step=1 tool=None
+ai-service-1  | 2026-12-14T09:51:23.714167Z [info     ] supervisor_route               estimation_id=18259fe5-5e38-4f05-8b96-6a4192f7b918 next_agent=budget_searcher reason='The components are available, and budget_searcher can now find budget matches for them.' request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 source=llm step=1
+ai-service-1  | INFO:     127.0.0.1:50530 - "GET /health HTTP/1.1" 200 OK
+ai-service-1  | HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+ai-service-1  | 2026-12-14T09:51:26.110366Z [info     ] rag_retrieve_done              candidates_evaluated=1543 collection=budget lexical_hits=0 request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 rerank=False results=5 search_mode=vector search_time_ms=72 vector_hits=5
+ai-service-1  | 2026-12-14T09:51:26.111357Z [info     ] agent_action                   action=tool:search_budgets agent=budget_searcher args_digest=43cd92060ef4 duration_ms=2394 estimation_id=18259fe5-5e38-4f05-8b96-6a4192f7b918 outcome=ok request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 result_summary='5 historical items; hours 20-51 (median 35); closest distance 0.553.' step=1 tool=search_budgets
+ai-service-1  | HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+ai-service-1  | 2026-12-14T09:51:26.653622Z [info     ] rag_retrieve_done              candidates_evaluated=1543 collection=budget lexical_hits=0 request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 rerank=False results=5 search_mode=vector search_time_ms=21 vector_hits=5
+ai-service-1  | 2026-12-14T09:51:26.654168Z [info     ] agent_action                   action=tool:search_budgets agent=budget_searcher args_digest=c56e77ce83b8 duration_ms=542 estimation_id=18259fe5-5e38-4f05-8b96-6a4192f7b918 outcome=ok request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 result_summary='5 historical items; hours 17-31 (median 24); closest distance 0.534.' step=1 tool=search_budgets
+ai-service-1  | HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+ai-service-1  | 2026-12-14T09:51:26.944581Z [info     ] rag_retrieve_done              candidates_evaluated=1543 collection=budget lexical_hits=0 request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 rerank=False results=5 search_mode=vector search_time_ms=21 vector_hits=5
+ai-service-1  | 2026-12-14T09:51:26.945586Z [info     ] agent_action                   action=tool:search_budgets agent=budget_searcher args_digest=b5c25625380c duration_ms=291 estimation_id=18259fe5-5e38-4f05-8b96-6a4192f7b918 outcome=ok request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 result_summary='5 historical items; hours 27-56 (median 35); closest distance 0.586.' step=1 tool=search_budgets
+ai-service-1  | HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+ai-service-1  | 2026-12-14T09:51:27.127081Z [info     ] rag_retrieve_done              candidates_evaluated=1543 collection=budget lexical_hits=0 request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 rerank=False results=0 search_mode=vector search_time_ms=19 vector_hits=0
+ai-service-1  | 2026-12-14T09:51:27.127393Z [info     ] agent_action                   action=tool:search_budgets agent=budget_searcher args_digest=a949df03361e duration_ms=181 estimation_id=18259fe5-5e38-4f05-8b96-6a4192f7b918 outcome=ok request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 result_summary="No historical items found for 'Integración con ERP SAP (integration)'." step=1 tool=search_budgets
+ai-service-1  | HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+ai-service-1  | 2026-12-14T09:51:27.334787Z [info     ] rag_retrieve_done              candidates_evaluated=1543 collection=budget lexical_hits=0 request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 rerank=False results=5 search_mode=vector search_time_ms=26 vector_hits=5
+ai-service-1  | 2026-12-14T09:51:27.335140Z [info     ] agent_action                   action=tool:search_budgets agent=budget_searcher args_digest=6c59c38fa020 duration_ms=207 estimation_id=18259fe5-5e38-4f05-8b96-6a4192f7b918 outcome=ok request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 result_summary='5 historical items; hours 37-46 (median 44); closest distance 0.536.' step=1 tool=search_budgets
+ai-service-1  | HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+ai-service-1  | 2026-12-14T09:51:27.551010Z [info     ] rag_retrieve_done              candidates_evaluated=1543 collection=budget lexical_hits=0 request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 rerank=False results=5 search_mode=vector search_time_ms=22 vector_hits=5
+ai-service-1  | 2026-12-14T09:51:27.551415Z [info     ] agent_action                   action=tool:search_budgets agent=budget_searcher args_digest=971295862775 duration_ms=215 estimation_id=18259fe5-5e38-4f05-8b96-6a4192f7b918 outcome=ok request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 result_summary='5 historical items; hours 12-25 (median 23); closest distance 0.573.' step=1 tool=search_budgets
+ai-service-1  | 09:51:27 - LiteLLM:INFO: utils.py:4004 - 
+ai-service-1  | LiteLLM completion() model= gpt-4o-mini; provider = openai
+ai-service-1  | 
+ai-service-1  | LiteLLM completion() model= gpt-4o-mini; provider = openai
+ai-service-1  | 09:51:28 - LiteLLM:INFO: utils.py:1652 - Wrapper: Completed Call, calling success_handler
+ai-service-1  | Wrapper: Completed Call, calling success_handler
+ai-service-1  | 2026-12-14T09:51:28.584646Z [info     ] llm_call_completed             cost_usd=8.8e-05 finish_reason=tool_calls latency_ms=1028 model=gpt-4o-mini provider=openai purpose=supervisor_route request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 tokens_in=428 tokens_out=39
+ai-service-1  | 2026-12-14T09:51:28.585458Z [info     ] agent_action                   action=model:route agent=supervisor args_digest=ca6e17c2d226 duration_ms=1032 estimation_id=18259fe5-5e38-4f05-8b96-6a4192f7b918 outcome=ok request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 result_summary='-> estimate_generator (llm)' step=2 tool=None
+ai-service-1  | 2026-12-14T09:51:28.585717Z [info     ] supervisor_route               estimation_id=18259fe5-5e38-4f05-8b96-6a4192f7b918 next_agent=estimate_generator reason='The estimate_generator can now operate as it needs the budget_search to have run and the estimate has not been produced yet.' request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 source=llm step=2
+ai-service-1  | 2026-12-14T09:51:28.588934Z [info     ] agent_action                   action=tool:calculate_estimate agent=estimate_generator args_digest=1868dbba9dc5 duration_ms=0 estimation_id=18259fe5-5e38-4f05-8b96-6a4192f7b918 outcome=ok request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 result_summary='total=185.0h across 6 components and 6 tasks (sum of task medians + 15% contingency); unbudgeted (no references): Integración con ERP SAP / Integración con ERP SAP' step=2 tool=calculate_estimate
+ai-service-1  | 09:51:28 - LiteLLM:INFO: utils.py:4004 - 
+ai-service-1  | LiteLLM completion() model= gpt-4o-mini; provider = openai
+ai-service-1  | 
+ai-service-1  | LiteLLM completion() model= gpt-4o-mini; provider = openai
+ai-service-1  | 09:51:29 - LiteLLM:INFO: utils.py:1652 - Wrapper: Completed Call, calling success_handler
+ai-service-1  | Wrapper: Completed Call, calling success_handler
+ai-service-1  | 2026-12-14T09:51:29.712664Z [info     ] llm_call_completed             cost_usd=8.4e-05 finish_reason=tool_calls latency_ms=1118 model=gpt-4o-mini provider=openai purpose=supervisor_route request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 tokens_in=429 tokens_out=33
+ai-service-1  | 2026-12-14T09:51:29.713358Z [info     ] agent_action                   action=model:route agent=supervisor args_digest=8c27738f554a duration_ms=1122 estimation_id=18259fe5-5e38-4f05-8b96-6a4192f7b918 outcome=ok request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 result_summary='-> coherence_validator (llm)' step=3 tool=None
+ai-service-1  | 2026-12-14T09:51:29.713622Z [info     ] supervisor_route               estimation_id=18259fe5-5e38-4f05-8b96-6a4192f7b918 next_agent=coherence_validator reason='The estimate has been produced, but it needs validation, making the coherence_validator the next step.' request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 source=llm step=3
+ai-service-1  | 2026-12-14T09:51:29.717485Z [info     ] agent_action                   action=tool:validate_estimate agent=coherence_validator args_digest=0768f11f6f86 duration_ms=0 estimation_id=18259fe5-5e38-4f05-8b96-6a4192f7b918 outcome=ok request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 result_summary='0 issues, 1 warning: no_reference×1' step=3 tool=validate_estimate
+ai-service-1  | 09:51:29 - LiteLLM:INFO: utils.py:4004 - 
+ai-service-1  | LiteLLM completion() model= gpt-4o-mini; provider = openai
+ai-service-1  | 
+ai-service-1  | LiteLLM completion() model= gpt-4o-mini; provider = openai
+ai-service-1  | 09:51:30 - LiteLLM:INFO: utils.py:1652 - Wrapper: Completed Call, calling success_handler
+ai-service-1  | Wrapper: Completed Call, calling success_handler
+ai-service-1  | 2026-12-14T09:51:30.819014Z [info     ] llm_call_completed             cost_usd=7.7e-05 finish_reason=tool_calls latency_ms=1096 model=gpt-4o-mini provider=openai purpose=supervisor_route request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 tokens_in=430 tokens_out=20
+ai-service-1  | 2026-12-14T09:51:30.819987Z [info     ] agent_action                   action=model:route agent=supervisor args_digest=cbe46fcecbca duration_ms=1100 estimation_id=18259fe5-5e38-4f05-8b96-6a4192f7b918 outcome=ok request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 result_summary='-> finish (llm)' step=4 tool=None
+ai-service-1  | 2026-12-14T09:51:30.820417Z [info     ] supervisor_route               estimation_id=18259fe5-5e38-4f05-8b96-6a4192f7b918 next_agent=finish reason='All required steps have been completed and validation is done.' request_id=1fc35f2c-166e-4778-93cd-00fe71264d67 source=llm step=4
+ai-service-1  | 2026-12-14T09:51:30.827154Z [info     ] human_review_skipped           estimation_id=18259fe5-5e38-4f05-8b96-6a4192f7b918 request_id=1fc35f2c-166e-4778-93cd-00fe71264d67
+ai-service-1  | INFO:     172.18.0.5:54850 - "POST /v1/estimate/supervisor HTTP/1.1" 200 OK

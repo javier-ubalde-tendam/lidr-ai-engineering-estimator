@@ -39,7 +39,37 @@ sin token: 401
 con token: 422
 [exit 0]
 
-===== Comprobación 4: una estimación frontend -> ai-service (con token) =====
+===== Comprobación 4: estimación end-to-end desde la UI (modo Multi-agente) =====
+Ejecutada desde http://localhost:8501 con frontend/samples/sample_transcript_happy_path.txt.
+Log completo: s15-check4-supervisor-logs.txt    Captura de la UI: s15-check4-ui.png
+estimation_id: 18259fe5-5e38-4f05-8b96-6a4192f7b918
+
+1. La petición llega desde el contenedor del frontend (172.18.0.5), por la red interna:
+   INFO:     172.18.0.5:54850 - "POST /v1/estimate/supervisor HTTP/1.1" 200 OK
+
+2. Búsqueda vectorial en pgvector (6 llamadas tool:search_budgets, una por componente):
+   rag_retrieve_done  candidates_evaluated=1543 collection=budget results=5 search_mode=vector vector_hits=5
+   agent_action       action=tool:search_budgets agent=budget_searcher outcome=ok
+                      result_summary='5 historical items; hours 20-51 (median 35); closest distance 0.553.'
+   agent_action       action=tool:search_budgets agent=budget_searcher outcome=ok
+                      result_summary="No historical items found for 'Integración con ERP SAP (integration)'."
+
+3. Cadena de agentes decidida por el supervisor (eventos supervisor_route):
+   step=0 next_agent=requirements_extractor
+   step=1 next_agent=budget_searcher
+   step=2 next_agent=estimate_generator
+   step=3 next_agent=coherence_validator
+   step=4 next_agent=finish
+
+4. Resultado: 185 h en 6 componentes, estimación validada. "Integración con ERP SAP" no tiene
+   referencias históricas (cuenta 0 h), así que el total es un mínimo:
+   action=tool:calculate_estimate  total=185.0h across 6 components and 6 tasks [...];
+                                   unbudgeted (no references): Integración con ERP SAP
+   action=tool:validate_estimate   0 issues, 1 warning: no_reference×1
+
+5. El log no contiene ningún service_token_rejected.
+
+===== Comprobación 4 (complementaria, sin pgvector) =====
 
 $ docker compose exec -T frontend python -c "from api_client import build_client;from settings import get_settings;r=build_client(get_settings()).post('/api/v1/estimate',json={'description':'Portal web de reservas para un gimnasio con pagos online','project_type':'web_saas','detail_level':'summary','output_format':'phases_table'},timeout=90);print(r.status_code,r.json())"
 200 {'result': {'summary': 'Out of scope: the description lacks details on features, user roles, and workflows, making it impossible to estimate accurately.', 'confidence_pct': 20, 'phases': [{'name': 'Not estimated', 'duration_weeks': 1, 'cost_eur': 0, 'summary': 'Cannot be sized without more information.'}], 'total_duration_weeks': 1, 'total_cost_eur': 0}, 'prompt_version': 'v2', 'cached': False}

@@ -32,13 +32,14 @@ Parar sin perder datos: `docker compose down` (nunca `-v`: borraría los volúme
 
 ## Compose jerárquico
 
-> Histórico: desde la Sesión 15 hay un único `docker-compose.yml`
-> (ver [deployment-local.md](../deployment-local.md)).
-
 `docker-compose.yml` solo contiene `include` de `docker/infra`, `docker/backend` y `docker/frontend`.
 Cada archivo incluido resuelve sus rutas relativas desde su propio directorio (por eso el build usa
 `context: ../..` y el `env_file` es `../../.env`). Todos comparten la red por defecto del proyecto, y
 no se fija `name:` para mantener el volumen `lidr-ai-engineering-estimator_lidr-redis-data` existente.
+
+> **Nota:** desde la Sesión 15 el compose es un único fichero plano en la raíz
+> (`docker-compose.yml`), sin `include:` ni carpeta `docker/`; ver
+> [deployment-local.md](../deployment-local.md).
 
 - `ai-service`: `alembic upgrade head && exec uvicorn ...` (Uvicorn solo arranca si la migración termina
   bien); espera a `redis` y `postgres` sanos; healthcheck con `urllib` (la imagen no trae `curl`).

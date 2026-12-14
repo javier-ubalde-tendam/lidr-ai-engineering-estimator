@@ -1,5 +1,20 @@
 # Despliegue local (Sesión 15: microservicios con Docker Compose)
 
+## Entregables del ejercicio
+
+| Entregable del enunciado | Ruta en el repositorio |
+|---|---|
+| `ai-service/Dockerfile` | [ai-service/Dockerfile](../ai-service/Dockerfile) |
+| `business-backend/Dockerfile` | [frontend/Dockerfile](../frontend/Dockerfile): Streamlit cumple el papel de frontend + backend de negocio (el enunciado permite stacks distintos de Rails) |
+| `docker-compose.yml` | [docker-compose.yml](../docker-compose.yml) |
+| `.env.example` | [.env.example](../.env.example) |
+| `/health` | [ai-service/app/main.py](../ai-service/app/main.py) |
+| Verificación del token | [ai-service/app/api/service_token.py](../ai-service/app/api/service_token.py) y [ai-service/tests/api/test_service_token.py](../ai-service/tests/api/test_service_token.py) |
+| README de despliegue | [docs/deployment-local.md](deployment-local.md) (este documento) |
+| Evidencias | [docs/evidence/](evidence/) |
+
+## Topología
+
 ```
 host :8501
    │
@@ -54,7 +69,7 @@ arrancar. La interfaz queda en http://localhost:8501.
 
 ## Las 5 comprobaciones
 
-Comandos en PowerShell. La salida real de una ejecución está en [evidence-s15.txt](evidence-s15.txt).
+Comandos en PowerShell. La salida real de una ejecución está en [evidence/s15-checks.txt](evidence/s15-checks.txt).
 
 ### 1. Los cuatro servicios están arriba y sanos
 
@@ -108,27 +123,54 @@ con token: 422
 
 ### 4. Una estimación recorre toda la cadena
 
-En http://localhost:8501, modo **Formulario (stream)**: escribe una descripción de al menos 20
-caracteres y pulsa **Estimar** (coste: una llamada a `gpt-4o-mini`). Mientras tanto:
+Recorrido oficial: frontend → ai-service (con token) → pgvector → respuesta.
 
-```powershell
-docker compose logs -f ai-service
+1. Deja los logs a la vista:
+
+   ```powershell
+   docker compose logs -f ai-service
+   ```
+
+2. En http://localhost:8501 elige el modo **Multi-agente (revisión humana)**.
+3. Pega el contenido de
+   [sample_transcript_happy_path.txt](../frontend/samples/sample_transcript_happy_path.txt) (o usa el
+   botón **Cargar ejemplo: happy path**) y pulsa **Estimar con el supervisor**.
+
+Requisitos: `ESTIMATE_API_KEY` en `.env` y el corpus de tareas ingerido. En una instalación nueva:
+`docker compose run --rm ai-service python scripts/build_task_corpus.py --ingest-only` (solo
+embeddings, coste mínimo).
+
+Coste aproximado: menos de 0,01 USD con `gpt-4o-mini`.
+
+Esperado en la UI: la estimación por componentes con sus referencias históricas. Si no es fiable, la
+ejecución se pausa para revisión humana. En los logs:
+
+```
+supervisor_route ... next_agent=requirements_extractor
+supervisor_route ... next_agent=budget_searcher
+rag_retrieve_done ... collection=budget search_mode=vector ...
+agent_action action=tool:search_budgets agent=budget_searcher ...
+supervisor_route ... next_agent=estimate_generator
+supervisor_route ... next_agent=coherence_validator
+supervisor_route ... next_agent=finish
+"POST /v1/estimate/supervisor HTTP/1.1" 200 OK
 ```
 
-Esperado: la UI muestra las fases y el coste total, el panel lateral muestra el prompt y las métricas,
-y en los logs aparecen `POST /api/v1/estimate/stream ... 200`, `llm_call_started ... cache_hit=False`,
-`llm_call_completed` y `POST /api/v1/estimate/prompt-preview ... 200`, sin ningún
-`service_token_rejected`. Repetir la misma petición la sirve desde Redis (`cache_hit=True`).
+No debe aparecer ningún `service_token_rejected`.
 
-Qué datastore toca cada camino:
+Evidencia de una ejecución real: [resumen](evidence/s15-checks.txt),
+[log completo](evidence/s15-check4-supervisor-logs.txt) y [captura de la UI](evidence/s15-check4-ui.png).
 
-| Camino | Redis | pgvector |
-|---|---|---|
-| Formulario (`/api/v1/estimate/stream`) | cachés exacta y semántica | no |
-| `POST /api/v1/estimate` (bloqueante) | no (a propósito) | no |
-| Modo multi-agente y endpoints RAG (`/search`, `/v1/...`) | overrides, idempotencia | sí |
+#### Comprobaciones complementarias
 
-Sin UI, la misma cadena con el token desde el contenedor del frontend (endpoint bloqueante):
+**Modo Formulario (stream).** Escribe una descripción de al menos 20 caracteres y pulsa **Estimar**
+(una llamada a `gpt-4o-mini`). La UI muestra las fases, el coste y el prompt; en los logs,
+`POST /api/v1/estimate/stream ... 200`, `llm_call_started ... cache_hit=False`, `llm_call_completed` y
+`POST /api/v1/estimate/prompt-preview ... 200`. Repetir la misma petición la sirve desde Redis
+(`cache_hit=True`).
+
+**`POST /api/v1/estimate`** (bloqueante, sin caché ni pgvector), con el token desde el contenedor del
+frontend y sin usar la UI:
 
 ```powershell
 docker compose exec frontend python -c "from api_client import build_client;from settings import get_settings;r=build_client(get_settings()).post('/api/v1/estimate',json={'description':'Portal web de reservas para un gimnasio con pagos online','project_type':'web_saas','detail_level':'summary','output_format':'phases_table'},timeout=90);print(r.status_code,r.json())"
@@ -139,6 +181,14 @@ Para ver que `ai-service` consulta pgvector sin coste (vecinos de un embedding y
 ```powershell
 docker compose exec postgres psql -U estimator -d estimator -c "SELECT id, embedding <=> (SELECT embedding FROM budget_chunks ORDER BY id LIMIT 1) AS distance FROM budget_chunks ORDER BY distance LIMIT 3;"
 ```
+
+Qué datastore toca cada camino:
+
+| Camino | Redis | pgvector |
+|---|---|---|
+| Formulario (`/api/v1/estimate/stream`) | cachés exacta y semántica | no |
+| `POST /api/v1/estimate` (bloqueante) | no (a propósito) | no |
+| Modo multi-agente y endpoints RAG (`/search`, `/v1/...`) | overrides, idempotencia | sí |
 
 ### 5. Reinicio sin pasos manuales
 
