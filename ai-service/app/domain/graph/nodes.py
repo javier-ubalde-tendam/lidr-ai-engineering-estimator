@@ -27,8 +27,8 @@ from app.generation.agentic.agent_tools import SearchBackend, validate_estimate
 
 T = TypeVar("T", bound=BaseModel)
 
-# Reasoning models (gpt-5*) spend reasoning tokens from the max_tokens budget: give them room
-REASONING_MODEL_PREFIX = "gpt-5"
+# Reasoning models (gpt-5*, gpt-6*) spend reasoning tokens from the max_tokens budget: give them room
+REASONING_MODEL_PREFIX = ("gpt-5", "gpt-6")  # str.startswith admite una tupla
 REASONING_EFFORT = "low"
 REASONING_MAX_TOKENS = 16000
 
@@ -69,7 +69,7 @@ class GraphDependencies:
 
 
 def _reasoning_kwargs(model: str) -> dict[str, Any]:
-    # Non-reasoning models reject reasoning_effort, so it is only sent for gpt-5*
+    # Non-reasoning models reject reasoning_effort, so it is only sent for gpt-5* and gpt-6*
     if model.startswith(REASONING_MODEL_PREFIX):
         return {"reasoning_effort": REASONING_EFFORT, "max_tokens": REASONING_MAX_TOKENS}
     return {}

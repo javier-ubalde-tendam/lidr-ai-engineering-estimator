@@ -11,7 +11,8 @@ from typing import Any
 import litellm
 import structlog
 
-from app.foundation.llm.wrapper import normalise_model_name
+from app.foundation.llm.wrapper import estimate_cost_usd, normalise_model_name
+from app.foundation.request_metrics import record_usage
 from app.logging_config import TRACE
 
 logger = structlog.get_logger(__name__)
@@ -46,6 +47,12 @@ def tool_json_fragments(stream: Iterator[Any], provider: str, model: str, stats:
         if usage:
             stats["tokens_input"] = usage.prompt_tokens
             stats["tokens_output"] = usage.completion_tokens
+            # El streaming no pasa por call_structured: se suma aquí a las métricas de la petición
+            record_usage(
+                usage.prompt_tokens,
+                usage.completion_tokens,
+                estimate_cost_usd(model, usage.prompt_tokens, usage.completion_tokens),
+            )
         # Nivel TRACE (por debajo de DEBUG): oculto salvo que bajes LOG_LEVEL por debajo de DEBUG
         logger.log(TRACE, "raw_chunk", provider=provider, chunk=repr(chunk))
 

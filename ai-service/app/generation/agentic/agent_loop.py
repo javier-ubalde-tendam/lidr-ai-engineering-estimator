@@ -41,6 +41,8 @@ import structlog
 from openai import OpenAIError
 from pydantic import ValidationError
 
+from app.foundation.llm.wrapper import estimate_cost_usd
+from app.foundation.request_metrics import record_usage
 from app.generation.agentic.agent_schemas import (
     TOTAL_TOLERANCE_HOURS,
     AgentAction,
@@ -496,6 +498,12 @@ async def run_agent(
 
         step_usage = _usage_of(response)
         total_usage += step_usage
+        # El agente usa la Responses API directa (no call_structured): se anota aquí
+        record_usage(
+            step_usage.input_tokens,
+            step_usage.output_tokens,
+            estimate_cost_usd(model, step_usage.input_tokens, step_usage.output_tokens),
+        )
         output = list(response.output)
         calls = [item for item in output if getattr(item, "type", None) == "function_call"]
         step = AgentStep(step=iteration, reasoning=_reasoning_of(output), usage=step_usage)

@@ -108,4 +108,4 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 # Descubrimiento explícito: con varias carpetas en la raíz del servicio setuptools ve varios paquetes
 # y aborta el build
-include = ["app*", "evals*"]
+include = ["app*", "eval", "evals*"]

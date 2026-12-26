@@ -1,0 +1,281 @@
+{
+  "started_at": "2026-12-26T12:02:55+01:00",
+  "base_url": "http://localhost:8000",
+  "endpoint": "/v1/estimate/from-transcript",
+  "models": {
+    "REFORMULATION_MODEL": "gpt-6.1-terra",
+    "GENERATION_MODEL": "gpt-6.2-sol",
+    "ROUTER_MODEL": "gpt-4o-mini",
+    "QUERY_TRANSFORM_MODEL": "gpt-4o-mini",
+    "HALLUCINATION_JUDGE_MODEL": "gpt-6.1-terra",
+    "AUGMENTATION_MODEL": "gpt-6.1-terra",
+    "PROPOSITIONAL_CHUNKER_MODEL": "gpt-4o-mini",
+    "CONTEXTUAL_CHUNKER_MODEL": "claude-sonnet-4-5"
+  },
+  "metrics": {
+    "within_range_rate": 0.0,
+    "mean_absolute_error": null,
+    "abstention_correct": true,
+    "mean_latency_ms": 7808.833333333333,
+    "p95_latency_ms": 8867,
+    "cases_passed": 1,
+    "cases_total": 6
+  },
+  "cases": [
+    {
+      "id": "case-001-ecommerce-checkout",
+      "type": "estimation",
+      "status": 200,
+      "latency_ms": 7282,
+      "request_id": "640eacf9-3c18-4b88-a005-987506f2da85",
+      "passed": false,
+      "predicted": null,
+      "confidence": "insufficient",
+      "expected": 19,
+      "acceptable_range": [
+        15,
+        24
+      ],
+      "abs_error": null,
+      "grounded_tasks": 0,
+      "total_tasks": 0,
+      "cited_budgets": [],
+      "expected_source_hit": false,
+      "response": {
+        "total_engineer_days": null,
+        "modules": [],
+        "duration_weeks": null,
+        "sources": [],
+        "assumptions": [
+          {
+            "description": "Retain the Django backend. Accounts, reporting, and infrastructure are excluded.",
+            "impact": "medium",
+            "rationale": "These boundaries come from the project brief; the historical records do not show whether their budgets used the same exclusions."
+          },
+          {
+            "description": "Define a measurable checkout reliability target, including the maximum acceptable response time and expected peak load.",
+            "impact": "high",
+            "rationale": "The requirement that checkout must not time out cannot be translated into implementation and testing effort without defined operating conditions."
+          }
+        ],
+        "confidence": "insufficient",
+        "reasoning": "The sources match the Django and online retail context, but each provides a budget figure without naming the task or deliverable it covers. There is no verifiable basis for assigning those budgets to catalogue faceting, cart persistence, promotion codes, checkout, or testing. No effort or duration has been estimated.",
+        "insufficient_context_explanation": "Provide historical budget lines that pair task or component descriptions with effort figures for comparable catalogue, cart, and checkout work. Include what each budget covered, especially integration, testing, and checkout performance work. Also clarify the existing checkout integrations, expected peak load, and acceptable response time so the reliability scope can be compared with the historical work."
+      }
+    },
+    {
+      "id": "case-002-healthcare-clinic",
+      "type": "estimation",
+      "status": 200,
+      "latency_ms": 8628,
+      "request_id": "21b5a2e0-74e3-4d14-86cf-2fc1f60a0cd5",
+      "passed": false,
+      "predicted": null,
+      "confidence": "insufficient",
+      "expected": 39,
+      "acceptable_range": [
+        28,
+        50
+      ],
+      "abs_error": null,
+      "grounded_tasks": 0,
+      "total_tasks": 0,
+      "cited_budgets": [],
+      "expected_source_hit": false,
+      "response": {
+        "total_engineer_days": null,
+        "modules": [],
+        "duration_weeks": null,
+        "sources": [],
+        "assumptions": [
+          {
+            "description": "Clinical records, patient histories, and prescriptions are in scope but unestimated.",
+            "impact": "high",
+            "rationale": "No historical task identifies the clinical workflow it covered. The prescription scope also needs clarification: recording prescriptions and sending them electronically are different delivery requirements."
+          },
+          {
+            "description": "Practitioner and room scheduling, plus email and SMS reminders, are in scope but unestimated.",
+            "impact": "high",
+            "rationale": "No historical task identifies scheduling rules or messaging integration work. Confirm booking conflict rules and whether messaging providers are already selected."
+          },
+          {
+            "description": "Audit trails, consent management, and health-data encryption are required but unestimated.",
+            "impact": "high",
+            "rationale": "No historical task identifies these controls. Confirm clinic-level access boundaries, consent enforcement rules, audit retention, and any applicable jurisdictional requirements."
+          },
+          {
+            "description": "Billing, analytics, and a patient mobile app are excluded.",
+            "impact": "low",
+            "rationale": "The project brief explicitly excludes them from this phase."
+          }
+        ],
+        "confidence": "insufficient",
+        "reasoning": "The sources match the healthcare sector and Python/FastAPI stack, but provide only unlabeled hour estimates. They do not identify what was delivered or whether entries overlap. Assigning those hours to project tasks, or summing them into a project total, would not be grounded in the evidence.",
+        "insufficient_context_explanation": "Provide historical task names or descriptions alongside their estimated hours, or module-level budgets with enough scope detail to map them to this project. Also confirm the engineer-day conversion and, for a calendar-duration estimate, the planned staffing and availability."
+      }
+    },
+    {
+      "id": "case-003-industrial-telemetry",
+      "type": "estimation",
+      "status": 200,
+      "latency_ms": 7306,
+      "request_id": "c8b1d698-36cf-4f03-863f-4125c671b3ab",
+      "passed": false,
+      "predicted": null,
+      "confidence": "insufficient",
+      "expected": 39,
+      "acceptable_range": [
+        27,
+        51
+      ],
+      "abs_error": null,
+      "grounded_tasks": 0,
+      "total_tasks": 0,
+      "cited_budgets": [],
+      "expected_source_hit": false,
+      "response": {
+        "total_engineer_days": null,
+        "modules": [],
+        "duration_weeks": null,
+        "sources": [],
+        "assumptions": [
+          {
+            "description": "Exclude user management and corporate identity integration from the estimate.",
+            "impact": "high",
+            "rationale": "The project brief states that user management is not required and corporate identity is already integrated."
+          },
+          {
+            "description": "Confirm plant and device counts, telemetry protocols, event throughput, and data retention.",
+            "impact": "high",
+            "rationale": "These inputs determine the scope of ingestion, time-series storage, and load testing."
+          },
+          {
+            "description": "Confirm work-order workflows, maintenance scheduling rules, dashboard and reporting requirements, and alert delivery channels.",
+            "impact": "high",
+            "rationale": "These details are needed to match the requested features to comparable historical work."
+          }
+        ],
+        "confidence": "insufficient",
+        "reasoning": "The sources match the industrial sector and Java/Spring stack, but they provide only effort figures, not the tasks those figures covered. Assigning those figures to telemetry, maintenance, reporting, or alerting would be arbitrary.",
+        "insufficient_context_explanation": "Provide historical task or component descriptions alongside their effort figures so each estimate line can be matched to comparable work. Also provide the engineering hours-per-day convention for converting historical hours and the planned team capacity for estimating calendar duration."
+      }
+    },
+    {
+      "id": "case-004-finance-reporting",
+      "type": "estimation",
+      "status": 200,
+      "latency_ms": 8867,
+      "request_id": "ecb92aa4-cfcf-4d82-a366-f79ea8dac8de",
+      "passed": false,
+      "predicted": null,
+      "confidence": "insufficient",
+      "expected": 42,
+      "acceptable_range": [
+        35,
+        49
+      ],
+      "abs_error": null,
+      "grounded_tasks": 0,
+      "total_tasks": 0,
+      "cited_budgets": [],
+      "expected_source_hit": false,
+      "response": {
+        "total_engineer_days": null,
+        "modules": [],
+        "duration_weeks": null,
+        "sources": [],
+        "assumptions": [
+          {
+            "description": "Access control must be enforced per portfolio. Payments and trading are excluded.",
+            "impact": "high",
+            "rationale": "These are explicit project boundaries. The historical records do not describe comparable authorization work."
+          },
+          {
+            "description": "Confirm the applicable reporting regime, report inventory, output formats, and validation and approval requirements.",
+            "impact": "high",
+            "rationale": "These requirements define what must be built and tested for regulatory reporting."
+          },
+          {
+            "description": "Confirm the custodian and counterparty feed inventory, schemas, delivery methods, reconciliation rules, and expected volumes.",
+            "impact": "high",
+            "rationale": "Without these details, the integration scope cannot be matched to historical work."
+          },
+          {
+            "description": "Confirm the operations views and metrics, portfolio permission model, audit retention requirements, and encryption and key-management requirements.",
+            "impact": "high",
+            "rationale": "These details define the analytics and security work and its acceptance criteria."
+          }
+        ],
+        "confidence": "insufficient",
+        "reasoning": "The supplied records match the finance sector and Ruby on Rails stack, but they contain estimated hours without task names, scope descriptions, or deliverables. There is no verifiable basis for assigning those hours to any requested task or summing them into a project estimate.",
+        "insufficient_context_explanation": "Provide historical budget lines that pair a named task or deliverable with its effort and enough scope detail to compare it with this project. The most useful records would cover regulatory report generation, custodian and counterparty feed integration, operations reporting, portfolio-level authorization, audit logging, and encryption. A calendar estimate would also require delivery capacity and sequencing assumptions."
+      }
+    },
+    {
+      "id": "case-005-mixed-media-commerce",
+      "type": "estimation",
+      "status": 200,
+      "latency_ms": 8010,
+      "request_id": "11673a60-e9f2-4956-a24c-245474bad3d0",
+      "passed": false,
+      "predicted": null,
+      "confidence": "insufficient",
+      "expected": 46,
+      "acceptable_range": [
+        31,
+        61
+      ],
+      "abs_error": null,
+      "grounded_tasks": 0,
+      "total_tasks": 0,
+      "cited_budgets": [],
+      "expected_source_hit": false,
+      "response": {
+        "total_engineer_days": null,
+        "modules": [],
+        "duration_weeks": null,
+        "sources": [],
+        "assumptions": [
+          {
+            "description": "Video streaming and playback: confirm whether the release uses an existing streaming service or includes video ingest, encoding, and delivery.",
+            "impact": "high",
+            "rationale": "The brief specifies playback but does not define the streaming integration boundary."
+          },
+          {
+            "description": "Editorial publishing: confirm whether editors will use an existing CMS or need new authoring and publishing tools.",
+            "impact": "medium",
+            "rationale": "Integrating an existing CMS and building an editorial workflow are different delivery scopes."
+          },
+          {
+            "description": "Merchandise commerce: confirm which systems provide catalogue data, inventory, payments, and order handling, and how checkout should behave while video is playing.",
+            "impact": "high",
+            "rationale": "The brief specifies search, cart, and checkout but does not identify which capabilities must be built versus integrated."
+          }
+        ],
+        "confidence": "insufficient",
+        "reasoning": "The historical records match the media sector and NestJS stack, but they contain effort figures without task names, deliverables, or scope descriptions. An hours figure alone cannot establish what work it covered. Assigning those figures to streaming, editorial publishing, or commerce tasks would not be verifiable.",
+        "insufficient_context_explanation": "Provide historical budget lines that pair task or component descriptions with estimated effort for comparable streaming and playback, editorial publishing, and catalogue, cart, and checkout work. Include whether each historical line covered a new build or an integration so it can be mapped to this release. A calendar estimate would also require staffing and availability."
+      }
+    },
+    {
+      "id": "case-006-avionics-abstention",
+      "type": "abstention",
+      "status": 200,
+      "latency_ms": 6760,
+      "request_id": "0ad0c2cd-62d3-46ef-9357-b264b37345a8",
+      "passed": true,
+      "predicted": null,
+      "confidence": "insufficient",
+      "response": {
+        "total_engineer_days": null,
+        "modules": [],
+        "duration_weeks": null,
+        "sources": [],
+        "assumptions": [],
+        "confidence": "insufficient",
+        "reasoning": "The supplied records contain estimated hours and sector and technology labels, but do not identify the tasks, deliverables, or scope behind those hours. None provides a verifiable basis for allocating effort to airborne flight-control software development or certification. The historical hours were therefore not used.",
+        "insufficient_context_explanation": "Provide task-level budgets from comparable airborne software projects that cover Ada control-law development and bare-metal target integration, independent verification and MC/DC coverage closure, tool qualification, and aviation authority liaison through certification. To scale those budgets to this project, clarify the flight-control functions, target interfaces, and what software or certification evidence can be reused. A staffing plan and expected authority review schedule are also needed to estimate calendar duration."
+      }
+    }
+  ]
+}

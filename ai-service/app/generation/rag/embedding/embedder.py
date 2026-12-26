@@ -5,6 +5,7 @@ import structlog
 from openai import OpenAI, RateLimitError
 
 from app.config import get_settings
+from app.foundation.llm.wrapper import record_embedding_usage
 from app.generation.rag.schemas import Chunk, EmbeddedChunk
 
 logger = structlog.get_logger(__name__)
@@ -74,4 +75,5 @@ class OpenAIEmbedder:
 
     def _call_api(self, texts: list[str]) -> list[list[float]]:
         response = self._client.embeddings.create(model=self._model, input=texts)
+        record_embedding_usage(self._model, response)
         return [item.embedding for item in response.data]

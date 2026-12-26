@@ -395,7 +395,7 @@ def test_stream_fails_without_caching_when_the_blocking_retry_also_fails(monkeyp
 
     with pytest.raises(EstimationFailedError):
         for event in service.estimate_stream(REQUEST, {}):
-            events.append(event)
+            events.append(event)  # noqa: PERF402 - se guarda lo emitido antes del error
 
     assert {kind for kind, _ in events} == {"partial"}
     assert fake_cache == {}

@@ -1,0 +1,62 @@
+{
+  "started_at": "2026-12-26T12:01:19+01:00",
+  "base_url": "http://localhost:8000",
+  "endpoint": "/v1/estimate/from-transcript",
+  "models": {
+    "REFORMULATION_MODEL": "gpt-6.1-terra",
+    "GENERATION_MODEL": "gpt-6.2-sol",
+    "ROUTER_MODEL": "gpt-4o-mini",
+    "QUERY_TRANSFORM_MODEL": "gpt-4o-mini",
+    "HALLUCINATION_JUDGE_MODEL": "gpt-6.1-terra",
+    "AUGMENTATION_MODEL": "gpt-6.1-terra",
+    "PROPOSITIONAL_CHUNKER_MODEL": "gpt-4o-mini",
+    "CONTEXTUAL_CHUNKER_MODEL": "claude-sonnet-4-5"
+  },
+  "metrics": {
+    "within_range_rate": 0.0,
+    "mean_absolute_error": null,
+    "abstention_correct": null,
+    "mean_latency_ms": 7730.0,
+    "p95_latency_ms": 7730,
+    "cases_passed": 0,
+    "cases_total": 1
+  },
+  "cases": [
+    {
+      "id": "case-001-ecommerce-checkout",
+      "type": "estimation",
+      "status": 200,
+      "latency_ms": 7730,
+      "request_id": "1df5a075-857d-4911-b87a-55198379f793",
+      "passed": false,
+      "predicted": null,
+      "confidence": "insufficient",
+      "expected": 19,
+      "acceptable_range": [
+        15,
+        24
+      ],
+      "abs_error": null,
+      "grounded_tasks": 0,
+      "total_tasks": 0,
+      "cited_budgets": [],
+      "expected_source_hit": false,
+      "response": {
+        "total_engineer_days": null,
+        "modules": [],
+        "duration_weeks": null,
+        "sources": [],
+        "assumptions": [
+          {
+            "description": "Define the checkout performance target and the conditions under which it must hold.",
+            "impact": "high",
+            "rationale": "“Checkout must not time out” does not specify the response-time target, expected load, or required behavior when a checkout dependency is slow or unavailable."
+          }
+        ],
+        "confidence": "insufficient",
+        "reasoning": "The supplied records match the project's sector and technology, but they provide estimated hours without identifying the work those hours cover. No source can be mapped reliably to a delivery task, so no quantitative estimate is reported.",
+        "insufficient_context_explanation": "Provide historical budget excerpts that pair estimated hours with named tasks or components comparable to category and price filtering, persistent carts, promotion codes, checkout, and performance testing. A calendar estimate also requires staffing and availability."
+      }
+    }
+  ]
+}

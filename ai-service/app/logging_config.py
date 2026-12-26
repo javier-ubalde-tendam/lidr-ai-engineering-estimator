@@ -13,12 +13,16 @@ def configure_logging() -> None:
     settings = get_settings()
     logging.basicConfig(format="%(message)s", level=settings.LOG_LEVEL)
 
-    # JSON en producción (fácil de parsear por herramientas de logs); consola legible en desarrollo
+    # JSON en producción (fácil de parsear por herramientas de logs); consola legible en desarrollo.
+    # LOG_FORMAT=json lo fuerza también en desarrollo
+    force_json = settings.LOG_FORMAT.lower() == "json"
     renderer = (
         structlog.processors.JSONRenderer()
-        if settings.APP_ENV == "production"
+        if force_json or settings.APP_ENV == "production"
         else structlog.dev.ConsoleRenderer()
     )
+    # La consola pinta las trazas sola; en JSON forzado hay que convertirlas a texto
+    exception_processors = [structlog.processors.format_exc_info] if force_json else []
 
     structlog.configure(
         # Sin esto, structlog no filtra por nivel: imprimiría TRACE/DEBUG igual con LOG_LEVEL=INFO
@@ -28,6 +32,7 @@ def configure_logging() -> None:
             structlog.contextvars.merge_contextvars,
             structlog.processors.add_log_level,
             structlog.processors.TimeStamper(fmt="iso"),
+            *exception_processors,
             renderer,
         ],
     )

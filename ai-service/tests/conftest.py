@@ -12,6 +12,12 @@ os.environ["ANCHOR_DETECTION_MODE"] = "heuristic"  # sin llamadas LLM extra en l
 os.environ["BOSS_MAX_ITERATIONS"] = "3"
 os.environ["STRUCTURED_OUTPUT_MAX_RETRIES"] = "2"
 os.environ["LOG_LEVEL"] = "INFO"
+# Modelos por defecto de config.py: los tests no dependen de los que elija el .env local
+os.environ["GENERATION_MODEL"] = "gpt-5"
+os.environ["AGENT_MODEL"] = "gpt-5"
+for _name in ("REFORMULATION", "HALLUCINATION_JUDGE", "AUGMENTATION", "GRAPH_GENERATION"):
+    os.environ[f"{_name}_MODEL"] = "gpt-5-mini"
+os.environ["LOG_FORMAT"] = ""  # el formato del .env local no afecta a los tests
 # Claves obviamente falsas: los routers protegidos nunca dependen de las del .env local
 os.environ["RETRIEVAL_API_KEY"] = "test-retrieval-key"
 os.environ["ESTIMATE_API_KEY"] = "test-estimate-key"

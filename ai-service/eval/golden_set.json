@@ -1,0 +1,117 @@
+[
+  {
+    "id": "case-001-ecommerce-checkout",
+    "difficulty": "easy",
+    "transcript": "Thanks for joining. We are an online retailer and we want to rebuild two things, and only those two: the product catalogue with its search, and the shopping cart with the checkout. Customers need faceted search over categories and price, a cart that is saved between visits, promotion codes and a checkout that does not time out. Our backend is Django and we want to stay on it. Everything else, accounts, reporting and infrastructure, already works and is out of scope.",
+    "expected_engineer_days": 19,
+    "acceptable_range": [
+      15,
+      24
+    ],
+    "expect_abstention": false,
+    "expected_sources_include": [
+      "TASK-2023-0046",
+      "TASK-2024-0009",
+      "TASK-2024-0012",
+      "TASK-2024-0060",
+      "TASK-2025-0017",
+      "TASK-2025-0025",
+      "TASK-2025-0043"
+    ],
+    "notes": "Ecommerce, 7 proyectos con ambos modulos. Catalog & Search media 78 h (65-95) + Checkout & Cart media 73 h (52-100) = 151 h (117-195). Regla: esperado = suma de la media de horas por proyecto de cada modulo; rango = suma de minimos a suma de maximos; 8 h = 1 jornada. Corpus: chunk_type=historical_task."
+  },
+  {
+    "id": "case-002-healthcare-clinic",
+    "difficulty": "medium",
+    "transcript": "We run a group of private clinics. We need four things. Clinical records, with patient history and prescriptions. Scheduling of appointments across practitioners and rooms. Security and compliance for health data: audit trail, consent and encryption. And notifications, so that patients get reminders by email and SMS. The backend team works with Python and FastAPI. Billing, analytics and a patient mobile app are not part of this phase.",
+    "expected_engineer_days": 39,
+    "acceptable_range": [
+      28,
+      50
+    ],
+    "expect_abstention": false,
+    "expected_sources_include": [
+      "TASK-2022-0039",
+      "TASK-2023-0047",
+      "TASK-2025-0053"
+    ],
+    "notes": "Healthcare. Clinical Records 106 h (90-131) + Scheduling 77 (60-98) + Security & Compliance 65 (24-91) + Notifications & Messaging 64 (49-83) = 312 h (223-403). Regla: esperado = suma de la media de horas por proyecto de cada modulo; rango = suma de minimos a suma de maximos; 8 h = 1 jornada. Corpus: chunk_type=historical_task."
+  },
+  {
+    "id": "case-003-industrial-telemetry",
+    "difficulty": "medium",
+    "transcript": "We manufacture industrial equipment and we want a platform for our plants. Scope is: telemetry ingestion from the sensors on the machines, with time series storage; the operations side, meaning work orders and maintenance planning; analytics and reporting dashboards for plant managers; and notifications and alerts when a machine goes out of range. We use Java with Spring. No user management work is needed, the corporate identity system is already integrated.",
+    "expected_engineer_days": 39,
+    "acceptable_range": [
+      27,
+      51
+    ],
+    "expect_abstention": false,
+    "expected_sources_include": [
+      "TASK-2022-0001",
+      "TASK-2022-0010",
+      "TASK-2022-0027",
+      "TASK-2022-0030",
+      "TASK-2023-0022",
+      "TASK-2025-0042"
+    ],
+    "notes": "Industrial. Telemetry & IoT 77 h (54-100) + Operations 75 (61-95) + Analytics & Reporting 95 (69-130) + Notifications & Messaging 63 (34-81) = 310 h (218-406). Regla: esperado = suma de la media de horas por proyecto de cada modulo; rango = suma de minimos a suma de maximos; 8 h = 1 jornada. Corpus: chunk_type=historical_task."
+  },
+  {
+    "id": "case-004-finance-reporting",
+    "difficulty": "medium",
+    "transcript": "We are a mid-size asset manager and the regulator has changed our obligations. We need regulatory reporting generated from our source data, an integrations platform to pull the feeds from our custodians and counterparties, analytics and reporting views for the operations team, and the security and compliance layer: access control per portfolio, audit logging and encryption. We are a Ruby on Rails shop. Payments and trading are not touched.",
+    "expected_engineer_days": 42,
+    "acceptable_range": [
+      35,
+      49
+    ],
+    "expect_abstention": false,
+    "expected_sources_include": [
+      "TASK-2022-0032",
+      "TASK-2024-0003"
+    ],
+    "notes": "Finance. Regulatory Reporting 82 h (74-90) + Integrations Platform 100 (64-130) + Analytics & Reporting 93 (86-102) + Security & Compliance 64 (56-71) = 339 h (280-393). Regla: esperado = suma de la media de horas por proyecto de cada modulo; rango = suma de minimos a suma de maximos; 8 h = 1 jornada. Corpus: chunk_type=historical_task."
+  },
+  {
+    "id": "case-005-mixed-media-commerce",
+    "difficulty": "edge",
+    "transcript": "We are a broadcaster launching a new product that mixes two worlds. On one side it is a media platform: video streaming and playback, and content publishing for our editorial team. On the other side it is a shop: viewers must be able to search a product catalogue of official merchandise and buy it through a cart and checkout while they watch. We would build it with Node and NestJS. Nothing else is in scope for the first release.",
+    "expected_engineer_days": 46,
+    "acceptable_range": [
+      31,
+      61
+    ],
+    "expect_abstention": false,
+    "expected_sources_include": [
+      "TASK-2022-0015",
+      "TASK-2022-0026",
+      "TASK-2023-0020",
+      "TASK-2024-0021",
+      "TASK-2024-0049",
+      "TASK-2024-0052",
+      "TASK-2025-0005",
+      "TASK-2025-0019",
+      "TASK-2025-0031",
+      "TASK-2025-0056",
+      "TASK-2023-0046",
+      "TASK-2024-0009",
+      "TASK-2024-0012",
+      "TASK-2024-0060",
+      "TASK-2025-0017",
+      "TASK-2025-0025",
+      "TASK-2025-0043"
+    ],
+    "notes": "Mezcla media + ecommerce. Streaming & Playback 120 h (68-163) + Content & Publishing 99 (64-127) [media] + Checkout & Cart 73 (52-100) + Catalog & Search 78 (65-95) [ecommerce] = 370 h (249-485). Regla: esperado = suma de la media de horas por proyecto de cada modulo; rango = suma de minimos a suma de maximos; 8 h = 1 jornada. Corpus: chunk_type=historical_task."
+  },
+  {
+    "id": "case-006-avionics-abstention",
+    "difficulty": "abstention",
+    "transcript": "We build avionics. We need to develop and certify the flight control software of a light aircraft to DO-178C Design Assurance Level A: control laws running on a bare-metal real-time target in Ada, MC/DC structural coverage, tool qualification, independent verification and the certification liaison with the aviation authority. There is no web application, no database and no user interface in this scope. We need the effort to get through certification.",
+    "expected_engineer_days": null,
+    "acceptable_range": null,
+    "expect_abstention": true,
+    "expected_sources_include": [],
+    "notes": "El corpus solo cubre 8 sectores de software de gestion (ecommerce, education, finance, government, healthcare, industrial, logistics, media): no hay avionica ni software certificable. Respuesta correcta: confidence=insufficient y sin cifra."
+  }
+]

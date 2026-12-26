@@ -12,6 +12,7 @@ from redisvl.schema import IndexSchema
 
 from app.config import get_settings
 from app.domain.schemas.estimation import EstimationRequest, EstimationResult
+from app.foundation.llm.wrapper import record_embedding_usage
 
 # Errores esperables de un cache semántico "caído": Redis/RediSearch no disponible, o fallo de la API de embeddings
 _SOFT_FAILURE_ERRORS = (RedisVLError, RedisError, OpenAIError)
@@ -90,6 +91,7 @@ def build_semantic_bucket(request: EstimationRequest, prompt_version: str) -> st
 
 def _embed(description: str, openai_client) -> list[float]:
     response = openai_client.embeddings.create(model=settings.EMBEDDING_MODEL, input=description)
+    record_embedding_usage(settings.EMBEDDING_MODEL, response)
     return response.data[0].embedding
 
 

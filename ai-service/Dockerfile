@@ -52,6 +52,8 @@ COPY --chown=app:app alembic.ini query_examples.py ./
 COPY --chown=app:app scripts ./scripts
 COPY --chown=app:app data ./data
 COPY --chown=app:app evals ./evals
+# Session 16: arnés contra el servicio en marcha y dashboard de logs
+COPY --chown=app:app eval ./eval
 # Sample transcripts used by scripts/run_agent_s12.py and scripts/run_graph_s13.py
 COPY --chown=app:app exercises ./exercises
 # --chmod: en Windows el fichero no tiene bit de ejecución. sed: por si el checkout trae CRLF

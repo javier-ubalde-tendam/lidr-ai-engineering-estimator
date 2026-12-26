@@ -62,6 +62,8 @@ class Settings(BaseSettings):
     BOSS_MAX_ITERATIONS: int = 3
     APP_ENV: str = "development"
     LOG_LEVEL: str = "DEBUG"
+    # "json" fuerza logs JSON (los lee eval/dashboard.py); vacío = según APP_ENV, como siempre
+    LOG_FORMAT: str = ""
     REDIS_URL: str = "redis://localhost:6379/0"
     # Fuera de Docker (host/Windows); dentro de Compose se sobrescribe con el host `postgres`
     DATABASE_URL: str = DEFAULT_DATABASE_URL

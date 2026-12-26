@@ -1,3 +1,4 @@
+import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from uuid import uuid4
@@ -27,9 +28,15 @@ from app.api.service_token import service_token_middleware, warn_if_service_toke
 from app.api.sessions import router as sessions_router
 from app.config import get_settings
 from app.foundation.persistence.database import dispose_engine
+from app.foundation.request_metrics import (
+    RequestMetrics,
+    end_request_metrics,
+    start_request_metrics,
+)
 from app.logging_config import configure_logging
 
 configure_logging()
+log = structlog.get_logger()
 
 # Only well-formed ids are echoed back / logged; anything else gets a fresh UUID
 _MAX_REQUEST_ID_LENGTH = 128
@@ -70,17 +77,62 @@ async def request_id_middleware(
     request: Request, call_next: Callable[[Request], Awaitable[Response]]
 ) -> Response:
     """Give each request a correlation id: bound to the structlog context (so every log line
-    of the request carries it) and echoed on the ``X-Request-ID`` response header."""
+    of the request carries it) and echoed on the ``X-Request-ID`` response header. It also emits
+    ONE ``request_completed`` event with latency, tokens, cost and status (Session 16)."""
     incoming = request.headers.get("X-Request-ID", "")
     request_id = incoming if _is_valid_request_id(incoming) else str(uuid4())
     request.state.request_id = request_id
     structlog.contextvars.bind_contextvars(request_id=request_id)
+    metrics, metrics_token = start_request_metrics()
+    started = time.perf_counter()
     try:
         response = await call_next(request)
+    except Exception:
+        _log_request_completed(request, request_id, metrics, started, status=500)
+        raise
     finally:
+        end_request_metrics(metrics_token)
         structlog.contextvars.unbind_contextvars("request_id")
     response.headers["X-Request-ID"] = request_id
+
+    # /health se sondea cada pocos segundos y taparía el resto de métricas
+    if request.url.path != "/health":
+        # call_next devuelve las cabeceras ANTES de que exista el cuerpo (en streaming el modelo
+        # aún está respondiendo): el evento se emite cuando el cuerpo termina de enviarse
+        body = response.body_iterator  # type: ignore[attr-defined]
+
+        async def body_then_log() -> AsyncIterator[bytes]:
+            try:
+                async for chunk in body:
+                    yield chunk
+            finally:
+                _log_request_completed(
+                    request, request_id, metrics, started, status=response.status_code
+                )
+
+        response.body_iterator = body_then_log()  # type: ignore[attr-defined]
     return response
+
+
+def _log_request_completed(
+    request: Request, request_id: str, metrics: RequestMetrics, started: float, *, status: int
+) -> None:
+    # Los ids de la URL se sustituyen por su nombre (/sessions/{session_id}) para poder agrupar
+    path = request.url.path
+    for name, value in request.scope.get("path_params", {}).items():
+        path = path.replace(str(value), f"{{{name}}}")
+    log.info(
+        "request_completed",
+        request_id=request_id,
+        method=request.method,
+        path=path,
+        status=status,
+        latency_ms=int((time.perf_counter() - started) * 1000),
+        prompt_tokens=metrics.prompt_tokens,
+        completion_tokens=metrics.completion_tokens,
+        cost_usd=round(metrics.cost_usd, 6),
+        model_calls=metrics.model_calls,
+    )
 
 
 def _is_valid_request_id(value: str) -> bool:
