@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Servicio IA - monitorización</title>
+<style>
+ body { font: 14px "Segoe UI", sans-serif; margin: 24px; color: #222; }
+ .cards { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+ .card { border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; }
+ .card small { display: block; color: #666; } .card b { font-size: 24px; }
+ table { border-collapse: collapse; }
+ th, td { border-bottom: 1px solid #ddd; padding: 6px 10px; text-align: right; }
+ th:first-child, td:first-child { text-align: left; font-family: Consolas, monospace; }
+ .bar { height: 10px; background: #c2660c; }
+</style></head><body>
+<h1>Servicio IA - monitorización</h1>
+<p>Generado el 2026-12-26 12:54 a partir de los eventos <code>request_completed</code>
+(/health excluido).</p>
+<div class=cards><div class=card><small>Peticiones</small><b>17</b></div><div class=card><small>Tasa de error</small><b>11.8%</b></div><div class=card><small>Latencia media</small><b>14.35 s</b></div><div class=card><small>Latencia p95</small><b>42.17 s</b></div><div class=card><small>Coste por petición</small><b>$0.0137</b></div><div class=card><small>Coste total</small><b>$0.2324</b></div></div>
+<table><thead><tr><th>Endpoint</th><th>Peticiones</th><th>Errores (no 2xx)</th><th>Latencia media</th><th>Latencia p95</th><th>Coste/petición</th><th>Coste total</th><th>Tokens entrada / salida</th><th>p95 relativa</th></tr></thead><tbody><tr><td>/v1/estimate/from-transcript</td><td>14</td><td>2 (14%)</td><td>17.37 s</td><td>42.17 s</td><td>$0.0166</td><td>$0.2324</td><td>39,100 / 18,515</td><td><div class=bar style="width:120px"></div></td></tr><tr><td>/api/v1/config/models</td><td>2</td><td>0 (0%)</td><td>0.01 s</td><td>0.01 s</td><td>$0.0000</td><td>$0.0000</td><td>0 / 0</td><td><div class=bar style="width:0px"></div></td></tr><tr><td>/api/v1/estimate/stream</td><td>1</td><td>0 (0%)</td><td>0.65 s</td><td>0.65 s</td><td>$0.0000</td><td>$0.0000</td><td>0 / 0</td><td><div class=bar style="width:2px"></div></td></tr></tbody></table>
+</body></html>

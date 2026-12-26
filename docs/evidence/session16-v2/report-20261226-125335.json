@@ -1,0 +1,598 @@
+{
+  "started_at": "2026-12-26T12:51:56+01:00",
+  "base_url": "http://localhost:8000",
+  "endpoint": "/v1/estimate/from-transcript",
+  "models": {
+    "REFORMULATION_MODEL": "gpt-6.1-terra",
+    "GENERATION_MODEL": "gpt-6.2-sol",
+    "ROUTER_MODEL": "gpt-4o-mini",
+    "QUERY_TRANSFORM_MODEL": "gpt-4o-mini",
+    "HALLUCINATION_JUDGE_MODEL": "gpt-6.1-terra",
+    "AUGMENTATION_MODEL": "gpt-6.1-terra",
+    "PROPOSITIONAL_CHUNKER_MODEL": "gpt-4o-mini",
+    "CONTEXTUAL_CHUNKER_MODEL": "claude-sonnet-4-5"
+  },
+  "metrics": {
+    "within_range_rate": 0.0,
+    "mean_absolute_error": 23.0,
+    "abstention_correct": true,
+    "mean_latency_ms": 16458.5,
+    "p95_latency_ms": 42175,
+    "cases_passed": 1,
+    "cases_total": 6
+  },
+  "cases": [
+    {
+      "id": "case-001-ecommerce-checkout",
+      "type": "estimation",
+      "status": 200,
+      "latency_ms": 10294,
+      "request_id": "27143c93-6fcc-45ec-a1d6-0a772bc7fd94",
+      "passed": false,
+      "predicted": null,
+      "confidence": "insufficient",
+      "expected": 19,
+      "acceptable_range": [
+        15,
+        24
+      ],
+      "abs_error": null,
+      "grounded_tasks": 0,
+      "total_tasks": 0,
+      "cited_budgets": [],
+      "expected_source_hit": false,
+      "response": {
+        "total_engineer_days": null,
+        "modules": [],
+        "duration_weeks": null,
+        "sources": [
+          {
+            "source_id": 353,
+            "relevance": "primary",
+            "used_for": "Confirms historical coverage for Django product catalogue models: categories, variants and inventory tracking."
+          },
+          {
+            "source_id": 1195,
+            "relevance": "primary",
+            "used_for": "Confirms historical coverage for discount rules and coupons. The budget also includes loyalty points and does not isolate promotion-code effort."
+          }
+        ],
+        "assumptions": [
+          {
+            "description": "Retain the existing Django backend. Exclude accounts, reporting and infrastructure changes.",
+            "impact": "high",
+            "rationale": "The brief fixes these boundaries, but the sources do not establish which existing catalogue and checkout components can be reused."
+          },
+          {
+            "description": "Confirm how carts are identified and restored between visits without account changes.",
+            "impact": "medium",
+            "rationale": "Same-browser restoration and cross-device restoration have different requirements, and the brief does not specify which is needed."
+          },
+          {
+            "description": "Define a measurable checkout latency target and expected peak load before sizing performance work.",
+            "impact": "high",
+            "rationale": "The no-timeout requirement cannot be sized or verified without a workload, a latency threshold and the timeout limits of existing checkout dependencies."
+          }
+        ],
+        "confidence": "insufficient",
+        "reasoning": "The supplied budgets cover catalogue data modelling and bundled promotions work. The catalogue model entries do not price search or facets, and the promotions entries do not price cart persistence or checkout. Project headers name broader modules, but the hours apply only to the listed components. Summing those hours would materially understate the rebuild.",
+        "insufficient_context_explanation": "Provide historical task budgets for catalogue browsing and search with category and price facets, cart persistence, checkout changes in the existing Django backend, and functional and performance testing. Clarify which checkout integrations will be retained, the expected traffic and catalogue size, and the checkout latency target. A delivery duration also requires team capacity."
+      }
+    },
+    {
+      "id": "case-002-healthcare-clinic",
+      "type": "estimation",
+      "status": 200,
+      "latency_ms": 42175,
+      "request_id": "ce192cc6-92a3-46dc-8b6b-76dd35f05510",
+      "passed": false,
+      "predicted": 16,
+      "confidence": "low",
+      "expected": 39,
+      "acceptable_range": [
+        28,
+        50
+      ],
+      "abs_error": 23,
+      "grounded_tasks": 10,
+      "total_tasks": 13,
+      "cited_budgets": [
+        "TASK-2023-0055",
+        "TASK-2024-0028",
+        "TASK-2025-0053"
+      ],
+      "expected_source_hit": true,
+      "response": {
+        "total_engineer_days": 16,
+        "modules": [
+          {
+            "name": "Clinical Records",
+            "description": "Patient-history storage and staff-facing FastAPI endpoints. Prescription workflows are required but unpriced.",
+            "tasks": [
+              {
+                "name": "Patient-history storage",
+                "description": "Define patient-history models and database migrations.",
+                "engineer_days": 2,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "1452",
+                    "document_id": "TASK-2023-0055",
+                    "evidence": "Component: Patient records (EHR)\nDescription: Encrypted patient records with access controls.\nTech stack: python\nComplexity: high\nEstimated hours: 58"
+                  }
+                ]
+              },
+              {
+                "name": "Patient-history API",
+                "description": "Implement and validate endpoints for authorized staff to record, retrieve, and update patient histories.",
+                "engineer_days": 2,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "1452",
+                    "document_id": "TASK-2023-0055",
+                    "evidence": "Component: Patient records (EHR)\nDescription: Encrypted patient records with access controls.\nTech stack: python\nComplexity: high\nEstimated hours: 58"
+                  }
+                ]
+              },
+              {
+                "name": "Prescription records and workflows",
+                "description": "Implement prescription records and the agreed workflow for creating, viewing, and changing their status.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              }
+            ]
+          },
+          {
+            "name": "Scheduling",
+            "description": "Practitioner and room calendars, availability, and appointment booking.",
+            "tasks": [
+              {
+                "name": "Practitioner and room calendars",
+                "description": "Model practitioner availability and room occupancy, and expose calendar views through the API.",
+                "engineer_days": 2,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "1415",
+                    "document_id": "TASK-2025-0053",
+                    "evidence": "Component: Appointment scheduling\nDescription: Calendars, availability and reminders.\nTech stack: python\nComplexity: medium\nEstimated hours: 40"
+                  }
+                ]
+              },
+              {
+                "name": "Booking and conflict checks",
+                "description": "Implement booking, rescheduling, and cancellation; check practitioner and room availability before confirming a booking.",
+                "engineer_days": 2,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "1415",
+                    "document_id": "TASK-2025-0053",
+                    "evidence": "Component: Appointment scheduling\nDescription: Calendars, availability and reminders.\nTech stack: python\nComplexity: medium\nEstimated hours: 40"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Patient Reminders",
+            "description": "Appointment reminder timing and basic email and SMS delivery integrations.",
+            "tasks": [
+              {
+                "name": "Schedule reminder jobs",
+                "description": "Create, update, or cancel pending reminders when appointments are booked, rescheduled, or cancelled.",
+                "engineer_days": 1,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "1415",
+                    "document_id": "TASK-2025-0053",
+                    "evidence": "Component: Appointment scheduling\nDescription: Calendars, availability and reminders.\nTech stack: python\nComplexity: medium\nEstimated hours: 40"
+                  }
+                ]
+              },
+              {
+                "name": "Shared provider client",
+                "description": "Implement provider calls with retries, backoff, and idempotency to avoid duplicate sends.",
+                "engineer_days": 2,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "750",
+                    "document_id": "TASK-2024-0028",
+                    "evidence": "Component: Third-party API integration\nDescription: Resilient client with retries, backoff and idempotency.\nTech stack: python\nComplexity: medium\nEstimated hours: 31"
+                  }
+                ]
+              },
+              {
+                "name": "Email delivery adapter",
+                "description": "Connect email reminder jobs to the selected provider through the shared client.",
+                "engineer_days": 1,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "750",
+                    "document_id": "TASK-2024-0028",
+                    "evidence": "Component: Third-party API integration\nDescription: Resilient client with retries, backoff and idempotency.\nTech stack: python\nComplexity: medium\nEstimated hours: 31"
+                  }
+                ]
+              },
+              {
+                "name": "SMS delivery adapter",
+                "description": "Connect SMS reminder jobs to the selected provider through the shared client.",
+                "engineer_days": 1,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "750",
+                    "document_id": "TASK-2024-0028",
+                    "evidence": "Component: Third-party API integration\nDescription: Resilient client with retries, backoff and idempotency.\nTech stack: python\nComplexity: medium\nEstimated hours: 31"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Health Data Protection",
+            "description": "Patient-record encryption and access controls, with audit and consent requirements tracked as unpriced scope.",
+            "tasks": [
+              {
+                "name": "Encrypt stored patient records",
+                "description": "Integrate encryption for stored patient-history data.",
+                "engineer_days": 2,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "1452",
+                    "document_id": "TASK-2023-0055",
+                    "evidence": "Component: Patient records (EHR)\nDescription: Encrypted patient records with access controls.\nTech stack: python\nComplexity: high\nEstimated hours: 58"
+                  }
+                ]
+              },
+              {
+                "name": "Enforce record access permissions",
+                "description": "Apply patient-record authorization checks to read and write operations.",
+                "engineer_days": 1,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "1452",
+                    "document_id": "TASK-2023-0055",
+                    "evidence": "Component: Patient records (EHR)\nDescription: Encrypted patient records with access controls.\nTech stack: python\nComplexity: high\nEstimated hours: 58"
+                  }
+                ]
+              },
+              {
+                "name": "Clinical audit trail",
+                "description": "Record and expose authorized audit events for access to records and changes to clinical data.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              },
+              {
+                "name": "Consent lifecycle and enforcement",
+                "description": "Capture and revoke consent, retain its history, and enforce the agreed rules for data access and reminders.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              }
+            ]
+          }
+        ],
+        "duration_weeks": null,
+        "sources": [
+          {
+            "source_id": 1452,
+            "relevance": "primary",
+            "used_for": "Patient-history storage and API, stored-record encryption, and record authorization."
+          },
+          {
+            "source_id": 1415,
+            "relevance": "primary",
+            "used_for": "Calendars, availability, appointment booking, and reminder scheduling."
+          },
+          {
+            "source_id": 750,
+            "relevance": "supporting",
+            "used_for": "Proxy budget for a shared messaging client and basic email and SMS adapters."
+          }
+        ],
+        "assumptions": [
+          {
+            "description": "One engineer-day is assumed to be eight hours for unit conversion.",
+            "impact": "low",
+            "rationale": "The historical sources report hours but do not specify the length of an engineer-day."
+          },
+          {
+            "description": "Prescription scope must be defined and estimated separately, including whether electronic transmission or external prescribing integrations are required.",
+            "impact": "high",
+            "rationale": "The patient-records source does not identify prescription functionality or its cost."
+          },
+          {
+            "description": "Audit coverage, retention, review access, and consent rules remain to be specified and estimated.",
+            "impact": "high",
+            "rationale": "The sources cover record encryption and access controls, but not audit or consent implementation. No jurisdiction-specific requirements have been supplied."
+          },
+          {
+            "description": "The reminder estimate assumes simple provider APIs and a shared client. Provider onboarding, delivery-status callbacks, and provider-specific compliance work are unpriced.",
+            "impact": "medium",
+            "rationale": "The integration analogue covers resilient API calls, not channel-specific rollout requirements."
+          },
+          {
+            "description": "Scheduling assumes a booking checks both practitioner and room availability. Any recurrence, waitlists, or external calendar synchronization would require separate scoping.",
+            "impact": "medium",
+            "rationale": "The historical scheduling component does not describe advanced scheduling rules or integrations."
+          },
+          {
+            "description": "Staff-facing UI, identity provisioning, deployment, production key management, scale testing, and release acceptance are not priced. Billing, analytics, and a patient mobile app are excluded.",
+            "impact": "high",
+            "rationale": "The brief excludes billing, analytics, and the mobile app. The supplied component estimates do not support pricing the remaining delivery work, and the deployment scale is unknown."
+          }
+        ],
+        "confidence": "low",
+        "reasoning": "The 16 engineer-days cover only the source-backed portion of the FastAPI build, not the full clinical system. The estimate uses the 58-hour patient-records component (1452), the 40-hour scheduling component (1415), and the 31-hour third-party API component (750). Using an explicitly assumed conversion of eight hours per engineer-day and rounding each component to the nearest whole day gives 7, 5, and 4 engineer-days, respectively. Task values allocate those component budgets; they are not independent historical measurements. Reminder timing is allocated to the scheduling budget, while provider connectivity is allocated to the integration budget to avoid double counting. The integration source is a proxy for a shared messaging client and thin channel adapters, not evidence of a completed email-and-SMS rollout. Prescriptions, audit trails, and consent management are required but unpriced. Calendar duration is not estimated because staffing and delivery sequencing are unknown.",
+        "insufficient_context_explanation": null
+      }
+    },
+    {
+      "id": "case-003-industrial-telemetry",
+      "type": "estimation",
+      "status": 200,
+      "latency_ms": 11949,
+      "request_id": "7c34929e-42ee-4bdf-b086-25bcec0d6d58",
+      "passed": false,
+      "predicted": null,
+      "confidence": "insufficient",
+      "expected": 39,
+      "acceptable_range": [
+        27,
+        51
+      ],
+      "abs_error": null,
+      "grounded_tasks": 0,
+      "total_tasks": 0,
+      "cited_budgets": [],
+      "expected_source_hit": false,
+      "response": {
+        "total_engineer_days": null,
+        "modules": [],
+        "duration_weeks": null,
+        "sources": [
+          {
+            "source_id": 796,
+            "relevance": "primary",
+            "used_for": "Direct historical match for sensor telemetry ingestion; does not establish time-series storage effort."
+          },
+          {
+            "source_id": 457,
+            "relevance": "primary",
+            "used_for": "Direct historical match for dashboards and reporting; does not establish the scope of plant-specific analytics."
+          },
+          {
+            "source_id": 798,
+            "relevance": "tangential",
+            "used_for": "Reviewed as a scheduling analogue but excluded: shop-floor production sequencing does not establish maintenance planning or work-order effort."
+          },
+          {
+            "source_id": 448,
+            "relevance": "tangential",
+            "used_for": "Reviewed as an alerting analogue but excluded: predictive anomaly detection does not establish effort for threshold rules and alert delivery."
+          }
+        ],
+        "assumptions": [
+          {
+            "description": "Reuse the existing corporate identity integration; exclude user management.",
+            "impact": "low",
+            "rationale": "The project brief explicitly excludes this work."
+          },
+          {
+            "description": "Confirm sensor protocols, ingestion rates, retention requirements, and expected query load.",
+            "impact": "high",
+            "rationale": "These requirements determine whether the ingestion reference is comparable and what the time-series storage work entails."
+          },
+          {
+            "description": "Define the work-order lifecycle, maintenance planning rules, and alert delivery and escalation requirements.",
+            "impact": "high",
+            "rationale": "These are core workflows without comparable historical budgets in the supplied sources."
+          },
+          {
+            "description": "Confirm required dashboards, plant KPIs, and report delivery needs.",
+            "impact": "medium",
+            "rationale": "The dashboard reference covers a similar feature, but the brief does not establish comparable reporting scope."
+          }
+        ],
+        "confidence": "insufficient",
+        "reasoning": "The supplied budgets directly support telemetry ingestion (source 796) and dashboards and reporting (source 457). Production scheduling (source 798) and predictive anomaly detection (source 448) were not used as substitutes for maintenance workflows or threshold alerting. Summing only the directly supported components would materially understate the platform effort.",
+        "insufficient_context_explanation": "A grounded platform estimate needs comparable historical budgets for time-series storage, work orders and maintenance planning, and threshold alerting, together with enough scope and scale detail to judge which references apply. A calendar duration also requires staffing and delivery sequencing."
+      }
+    },
+    {
+      "id": "case-004-finance-reporting",
+      "type": "estimation",
+      "status": 200,
+      "latency_ms": 12845,
+      "request_id": "2d8123ea-7247-4f93-af6d-24157b8dbf83",
+      "passed": false,
+      "predicted": null,
+      "confidence": "insufficient",
+      "expected": 42,
+      "acceptable_range": [
+        35,
+        49
+      ],
+      "abs_error": null,
+      "grounded_tasks": 0,
+      "total_tasks": 0,
+      "cited_budgets": [],
+      "expected_source_hit": false,
+      "response": {
+        "total_engineer_days": null,
+        "modules": [],
+        "duration_weeks": null,
+        "sources": [
+          {
+            "source_id": 243,
+            "relevance": "primary",
+            "used_for": "Historical comparison for scheduled regulator-format report generation in a Rails project. It does not cover feed ingestion or define the required regulatory reports."
+          },
+          {
+            "source_id": 1450,
+            "relevance": "primary",
+            "used_for": "Historical comparison for reporting tables and aggregation views. It does not cover the Rails screens used by operations staff."
+          },
+          {
+            "source_id": 1577,
+            "relevance": "supporting",
+            "used_for": "Historical comparison for analytics marts and transformations. It overlaps with the reporting data model and is not evidence of separate frontend effort."
+          }
+        ],
+        "assumptions": [
+          {
+            "description": "Custodian and counterparty feed integration is in scope but unestimated.",
+            "impact": "high",
+            "rationale": "No comparable feed integration budget is supplied. A scoped estimate needs the feed inventory, sample payloads, delivery protocols, and reconciliation and replay requirements."
+          },
+          {
+            "description": "Regulatory report generation is in scope; report definitions and acceptance criteria are not yet specified.",
+            "impact": "high",
+            "rationale": "The export precedent covers scheduled generation, but the required templates, source-to-report mappings, validation rules, and delivery obligations are unknown."
+          },
+          {
+            "description": "Operations analytics includes user-facing Rails reporting views as well as data modelling.",
+            "impact": "high",
+            "rationale": "The sources cover models and aggregation views, not the required screens, metrics, filters, or data freshness."
+          },
+          {
+            "description": "Portfolio-level authorization, audit logging, and encryption are required and unestimated.",
+            "impact": "high",
+            "rationale": "No comparable task budgets are supplied. The entitlement model, audit events and retention, and encryption and key-management requirements must be defined."
+          },
+          {
+            "description": "Payments and trading are excluded.",
+            "impact": "low",
+            "rationale": "The project brief excludes both. Their presence in a historical project does not make them part of this estimate."
+          }
+        ],
+        "confidence": "insufficient",
+        "reasoning": "The supplied budgets support comparisons for scheduled regulatory exports and analytics data modelling. They do not support an end-to-end estimate: feed integration, operations screens, and mandatory security controls have no comparable line items. Presenting the supported components as a project total would materially understate the scope.",
+        "insufficient_context_explanation": "Provide historical budgets and scope details for the feed integrations, operations views, and required security controls, along with the regulatory report inventory. The source budgets are in hours; an hours-per-engineer-day convention is needed to convert them, and staffing and sequencing information is needed to estimate calendar duration."
+      }
+    },
+    {
+      "id": "case-005-mixed-media-commerce",
+      "type": "estimation",
+      "status": 200,
+      "latency_ms": 11402,
+      "request_id": "fe941501-c388-463a-90fc-8927e5974de2",
+      "passed": false,
+      "predicted": null,
+      "confidence": "insufficient",
+      "expected": 46,
+      "acceptable_range": [
+        31,
+        61
+      ],
+      "abs_error": null,
+      "grounded_tasks": 0,
+      "total_tasks": 0,
+      "cited_budgets": [],
+      "expected_source_hit": false,
+      "response": {
+        "total_engineer_days": null,
+        "modules": [],
+        "duration_weeks": null,
+        "sources": [
+          {
+            "source_id": 1475,
+            "relevance": "primary",
+            "used_for": "Historical comparison for a media asset library, transcoding, and metadata."
+          },
+          {
+            "source_id": 1476,
+            "relevance": "primary",
+            "used_for": "Historical comparison for structured editorial content and a publishing workflow."
+          },
+          {
+            "source_id": 524,
+            "relevance": "tangential",
+            "used_for": "Scope comparison only: the source covers low-latency live ingest and distribution, not viewer playback or shopping while watching."
+          }
+        ],
+        "assumptions": [
+          {
+            "description": "Confirm whether the first release requires on-demand streaming, live streaming, or both, and specify the supported player clients.",
+            "impact": "high",
+            "rationale": "The media-library precedent covers transcoding and metadata. The live-streaming precedent covers ingest and distribution. Neither provides a budget for the viewer playback experience."
+          },
+          {
+            "description": "Define the merchandise catalogue and search scope, including the product data source and whether search covers merchandise only or also editorial and video content.",
+            "impact": "high",
+            "rationale": "No supplied component budget covers merchandise catalogue or search implementation."
+          },
+          {
+            "description": "Define the cart and checkout flow while viewing, including where checkout occurs, whether playback must continue throughout, and which commerce and payment providers are involved.",
+            "impact": "high",
+            "rationale": "No supplied component budget covers cart, checkout, or integration with the playback experience."
+          },
+          {
+            "description": "Confirm expected audience scale and delivery staffing before estimating a release schedule.",
+            "impact": "medium",
+            "rationale": "Audience scale is unspecified, and the historical sources do not establish a staffing or scheduling baseline for this release."
+          }
+        ],
+        "confidence": "insufficient",
+        "reasoning": "The Node.js/NestJS media precedents are relevant to editorial publishing and asset processing. The live-streaming precedent is narrower than the requested viewing experience and does not establish that live streaming is required. A subtotal for the supported media components would omit viewer playback and the integrated shopping flow, so it would not represent the requested first release.",
+        "insufficient_context_explanation": "To produce a grounded first-release estimate, provide historical component budgets for the required streaming and player implementation, merchandise catalogue and search, cart and checkout, and integration of shopping into the viewing experience. Confirm whether the release is live, on-demand, or both so the streaming budgets can be matched to the scope."
+      }
+    },
+    {
+      "id": "case-006-avionics-abstention",
+      "type": "abstention",
+      "status": 200,
+      "latency_ms": 10086,
+      "request_id": "66d8ab78-1938-4b3a-924f-c525d1cea883",
+      "passed": true,
+      "predicted": null,
+      "confidence": "insufficient",
+      "response": {
+        "total_engineer_days": null,
+        "modules": [],
+        "duration_weeks": null,
+        "sources": [
+          {
+            "source_id": 1173,
+            "relevance": "tangential",
+            "used_for": "Reviewed and excluded: industrial user-acceptance testing, training, and documentation handover do not provide a basis for estimating aviation authority liaison or certification evidence."
+          },
+          {
+            "source_id": 1177,
+            "relevance": "tangential",
+            "used_for": "Reviewed and excluded: industrial unit and integration testing do not provide a basis for estimating independent flight-control verification, target-based testing, or MC/DC coverage closure."
+          }
+        ],
+        "assumptions": [
+          {
+            "description": "Control-law design and bare-metal Ada implementation remain unestimated.",
+            "impact": "high",
+            "rationale": "The brief does not specify the control functions, operating modes, hardware interfaces, timing constraints, or expected reuse, and neither source provides a comparable implementation budget."
+          },
+          {
+            "description": "Independent verification, MC/DC coverage closure, and any required tool qualification remain unestimated.",
+            "impact": "high",
+            "rationale": "The available test-suite budget does not cover these activities. The verification environment, toolchain, and tool qualification needs have not been established."
+          },
+          {
+            "description": "Certification planning, evidence preparation, and aviation authority liaison remain unestimated.",
+            "impact": "high",
+            "rationale": "The authority, review and submission scope, and division of responsibilities between the software team and the certification applicant are not specified. The historical handover task is not comparable."
+          }
+        ],
+        "confidence": "insufficient",
+        "reasoning": "Neither historical budget supports a defensible estimate line. The apparent overlaps in testing and handover do not establish comparable deliverables or assurance obligations, so no historical effort was carried into the estimate.",
+        "insufficient_context_explanation": "Provide historical budgets for comparable DO-178C DAL A embedded flight-control work, broken down by implementation, independent verification and coverage closure, tool qualification where required, and certification support. To scale those budgets, define the control functions and modes, target hardware and interfaces, requirements and reuse baseline, verification environment, toolchain, and certification responsibilities. A staffing and review schedule is also needed to estimate elapsed duration."
+      }
+    }
+  ]
+}

@@ -1,0 +1,963 @@
+{
+  "started_at": "2026-12-26T12:49:11+01:00",
+  "base_url": "http://localhost:8000",
+  "endpoint": "/v1/estimate/from-transcript",
+  "models": {
+    "REFORMULATION_MODEL": "gpt-6.1-terra",
+    "GENERATION_MODEL": "gpt-6.2-sol",
+    "ROUTER_MODEL": "gpt-4o-mini",
+    "QUERY_TRANSFORM_MODEL": "gpt-4o-mini",
+    "HALLUCINATION_JUDGE_MODEL": "gpt-6.1-terra",
+    "AUGMENTATION_MODEL": "gpt-6.1-terra",
+    "PROPOSITIONAL_CHUNKER_MODEL": "gpt-4o-mini",
+    "CONTEXTUAL_CHUNKER_MODEL": "claude-sonnet-4-5"
+  },
+  "metrics": {
+    "within_range_rate": 0.0,
+    "mean_absolute_error": 27.666666666666668,
+    "abstention_correct": true,
+    "mean_latency_ms": 24071.666666666668,
+    "p95_latency_ms": 41394,
+    "cases_passed": 1,
+    "cases_total": 6
+  },
+  "cases": [
+    {
+      "id": "case-001-ecommerce-checkout",
+      "type": "estimation",
+      "status": 200,
+      "latency_ms": 11825,
+      "request_id": "17417d56-45a7-4396-84d6-38768e441ab7",
+      "passed": false,
+      "predicted": null,
+      "confidence": "insufficient",
+      "expected": 19,
+      "acceptable_range": [
+        15,
+        24
+      ],
+      "abs_error": null,
+      "grounded_tasks": 0,
+      "total_tasks": 0,
+      "cited_budgets": [],
+      "expected_source_hit": false,
+      "response": {
+        "total_engineer_days": null,
+        "modules": [],
+        "duration_weeks": null,
+        "sources": [
+          {
+            "source_id": 1194,
+            "relevance": "supporting",
+            "used_for": "Identifies comparable Django product catalogue modelling work; not used to calculate a project total."
+          },
+          {
+            "source_id": 1193,
+            "relevance": "supporting",
+            "used_for": "Identifies comparable faceted search work on a Django project using Elasticsearch; not used to calculate a project total."
+          }
+        ],
+        "assumptions": [
+          {
+            "description": "Persistent cart and promotion code implementation remain in scope but are unestimated.",
+            "impact": "high",
+            "rationale": "The supplied sources contain no component-level effort for persisting and restoring carts or for validating and applying promotion codes."
+          },
+          {
+            "description": "Checkout must meet an agreed response-time target under an agreed load, including when dependencies respond slowly.",
+            "impact": "high",
+            "rationale": "The brief requires checkout not to time out, but gives no workload or response-time target, and the sources provide no comparable checkout reliability or performance testing effort."
+          }
+        ],
+        "confidence": "insufficient",
+        "reasoning": "Source 1194 supports catalogue modelling and source 1193 supports faceted search. The historical project headers mention checkout and cart, but the supplied component budgets cover only catalogue and search. A subtotal for those components would not represent the requested rebuild.",
+        "insufficient_context_explanation": "Provide comparable historical effort for persistent carts, promotion codes, checkout implementation, and checkout reliability testing. To estimate the no-timeout requirement, also specify the expected load, acceptable response time, and required behavior when a checkout dependency is slow or unavailable."
+      }
+    },
+    {
+      "id": "case-002-healthcare-clinic",
+      "type": "estimation",
+      "status": 200,
+      "latency_ms": 36166,
+      "request_id": "0eecb6f6-51d0-45d0-a618-30ea5c7af1ba",
+      "passed": false,
+      "predicted": 13,
+      "confidence": "low",
+      "expected": 39,
+      "acceptable_range": [
+        28,
+        50
+      ],
+      "abs_error": 26,
+      "grounded_tasks": 7,
+      "total_tasks": 14,
+      "cited_budgets": [
+        "TASK-2025-0053"
+      ],
+      "expected_source_hit": true,
+      "response": {
+        "total_engineer_days": 13,
+        "modules": [
+          {
+            "name": "Clinical Records",
+            "description": "Patient records and histories in the FastAPI backend.",
+            "tasks": [
+              {
+                "name": "Patient record data model",
+                "description": "Define the patient record and history-entry schema and database migrations.",
+                "engineer_days": 2,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "1413",
+                    "document_id": "TASK-2025-0053",
+                    "evidence": "Component: Patient records (EHR)\nDescription: Encrypted patient records with access controls.\nTech stack: postgresql\nComplexity: high\nEstimated hours: 60"
+                  }
+                ]
+              },
+              {
+                "name": "Patient record and history API",
+                "description": "Implement validated FastAPI operations for creating, updating, and retrieving patient records and history entries.",
+                "engineer_days": 3,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "1413",
+                    "document_id": "TASK-2025-0053",
+                    "evidence": "Component: Patient records (EHR)\nDescription: Encrypted patient records with access controls.\nTech stack: postgresql\nComplexity: high\nEstimated hours: 60"
+                  }
+                ]
+              },
+              {
+                "name": "Prescription records",
+                "description": "Define the prescription lifecycle and implement prescription entry and retrieval.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              }
+            ]
+          },
+          {
+            "name": "Appointment Scheduling",
+            "description": "Practitioner calendars, availability, and appointment booking, with room allocation tracked separately.",
+            "tasks": [
+              {
+                "name": "Practitioner calendars and availability",
+                "description": "Model practitioner calendars and expose bookable time slots.",
+                "engineer_days": 2,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "1415",
+                    "document_id": "TASK-2025-0053",
+                    "evidence": "Component: Appointment scheduling\nDescription: Calendars, availability and reminders.\nTech stack: python\nComplexity: medium\nEstimated hours: 40"
+                  }
+                ]
+              },
+              {
+                "name": "Appointment booking and changes",
+                "description": "Create, move, and cancel appointments while checking practitioner availability.",
+                "engineer_days": 2,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "1415",
+                    "document_id": "TASK-2025-0053",
+                    "evidence": "Component: Appointment scheduling\nDescription: Calendars, availability and reminders.\nTech stack: python\nComplexity: medium\nEstimated hours: 40"
+                  }
+                ]
+              },
+              {
+                "name": "Room allocation and conflict checks",
+                "description": "Reserve a room alongside the practitioner and prevent overlapping room bookings.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              }
+            ]
+          },
+          {
+            "name": "Patient Reminders",
+            "description": "Appointment reminder timing and delivery by email and SMS.",
+            "tasks": [
+              {
+                "name": "Appointment reminder timing",
+                "description": "Determine when reminders are due and update or cancel pending reminders when appointments change.",
+                "engineer_days": 1,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "1415",
+                    "document_id": "TASK-2025-0053",
+                    "evidence": "Component: Appointment scheduling\nDescription: Calendars, availability and reminders.\nTech stack: python\nComplexity: medium\nEstimated hours: 40"
+                  }
+                ]
+              },
+              {
+                "name": "Email delivery",
+                "description": "Integrate an email provider, render reminder templates, and handle delivery failures.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              },
+              {
+                "name": "SMS delivery",
+                "description": "Integrate an SMS provider, apply patient messaging preferences, and handle delivery failures.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              }
+            ]
+          },
+          {
+            "name": "Security and Health Data Governance",
+            "description": "Record protection, audit trails, consent, and compliance requirements.",
+            "tasks": [
+              {
+                "name": "Patient record encryption",
+                "description": "Configure encryption for stored patient records using established platform controls.",
+                "engineer_days": 2,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "1413",
+                    "document_id": "TASK-2025-0053",
+                    "evidence": "Component: Patient records (EHR)\nDescription: Encrypted patient records with access controls.\nTech stack: postgresql\nComplexity: high\nEstimated hours: 60"
+                  }
+                ]
+              },
+              {
+                "name": "Record access enforcement",
+                "description": "Enforce authorization checks on patient record reads and writes.",
+                "engineer_days": 1,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "1413",
+                    "document_id": "TASK-2025-0053",
+                    "evidence": "Component: Patient records (EHR)\nDescription: Encrypted patient records with access controls.\nTech stack: postgresql\nComplexity: high\nEstimated hours: 60"
+                  }
+                ]
+              },
+              {
+                "name": "Clinical audit trail",
+                "description": "Capture record access and changes with actor and timestamp, and support authorized review.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              },
+              {
+                "name": "Consent management",
+                "description": "Record consent grants and withdrawals, retain their history, and enforce applicable consent decisions.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              },
+              {
+                "name": "Compliance requirements and verification",
+                "description": "Confirm the applicable health data obligations and verify controls for transport encryption, retention, and audit evidence.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              }
+            ]
+          }
+        ],
+        "duration_weeks": null,
+        "sources": [
+          {
+            "source_id": 1413,
+            "relevance": "primary",
+            "used_for": "Patient record storage, API operations, stored-record encryption, and record-level access controls."
+          },
+          {
+            "source_id": 1415,
+            "relevance": "primary",
+            "used_for": "Practitioner calendars, appointment booking, and reminder timing."
+          }
+        ],
+        "assumptions": [
+          {
+            "description": "The priced record work assumes basic patient history entries and an existing identity service. Prescription workflows, identity provisioning, and legacy data migration are unpriced.",
+            "impact": "high",
+            "rationale": "The historical component describes encrypted records and access controls but does not specify prescriptions, identity setup, or migration."
+          },
+          {
+            "description": "Room booking and production email and SMS delivery remain in scope but are unpriced.",
+            "impact": "high",
+            "rationale": "The scheduling source names calendars, availability, and reminders but does not specify room allocation or delivery providers."
+          },
+          {
+            "description": "Audit trails, consent management, and jurisdiction-specific compliance work remain unpriced. The estimate does not establish compliance.",
+            "impact": "high",
+            "rationale": "The sources identify record encryption and access controls, but do not budget these workflows or identify the applicable jurisdiction and requirements."
+          },
+          {
+            "description": "Staff-facing web UI, standalone integration and acceptance testing, deployment, and scale-dependent work are not included in the subtotal.",
+            "impact": "high",
+            "rationale": "The supplied component budgets do not establish delivery scope for those activities, and scale and hosting are unspecified."
+          },
+          {
+            "description": "Billing, analytics, and a patient mobile app are excluded from this phase.",
+            "impact": "low",
+            "rationale": "The project brief explicitly excludes these features."
+          }
+        ],
+        "confidence": "low",
+        "reasoning": "The 13 engineer-days cover only the work supported by the historical budgets, not the full project. Sources 1413 and 1415 are complementary components from the same Python/FastAPI healthcare project: 60 hours for encrypted patient records with access controls and 40 hours for scheduling with calendars, availability, and reminders. Using an 8-hour engineer-day as a reporting convention, the component budgets round to 8 and 5 engineer-days, respectively. The task values allocate those component budgets; they are not independent historical measurements. Prescriptions, room-specific scheduling, audit and consent workflows, and email and SMS delivery are not priced. Elapsed duration is not estimated because staffing and dependencies are unspecified.",
+        "insufficient_context_explanation": null
+      }
+    },
+    {
+      "id": "case-003-industrial-telemetry",
+      "type": "estimation",
+      "status": 200,
+      "latency_ms": 41035,
+      "request_id": "da24f3dd-94ed-4f59-b3a3-d5196ee67aaa",
+      "passed": false,
+      "predicted": 13,
+      "confidence": "low",
+      "expected": 39,
+      "acceptable_range": [
+        27,
+        51
+      ],
+      "abs_error": 26,
+      "grounded_tasks": 8,
+      "total_tasks": 18,
+      "cited_budgets": [
+        "TASK-2022-0030",
+        "TASK-2024-0016"
+      ],
+      "expected_source_hit": true,
+      "response": {
+        "total_engineer_days": 13,
+        "modules": [
+          {
+            "name": "Machine Telemetry Ingestion",
+            "description": "Receive machine readings in a Java/Spring service and prepare them for downstream storage and processing.",
+            "tasks": [
+              {
+                "name": "Implement the telemetry consumer",
+                "description": "Connect the Spring service to the machine telemetry stream and consume sensor events.",
+                "engineer_days": 3,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "796",
+                    "document_id": "TASK-2022-0030",
+                    "evidence": "Component: Device telemetry ingestion\nDescription: High-throughput sensor data ingestion.\nTech stack: kafka\nComplexity: high\nEstimated hours: 51"
+                  }
+                ]
+              },
+              {
+                "name": "Validate and normalize sensor events",
+                "description": "Parse event payloads, validate machine and sensor identifiers, and normalize timestamps and readings.",
+                "engineer_days": 2,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "796",
+                    "document_id": "TASK-2022-0030",
+                    "evidence": "Component: Device telemetry ingestion\nDescription: High-throughput sensor data ingestion.\nTech stack: kafka\nComplexity: high\nEstimated hours: 51"
+                  }
+                ]
+              },
+              {
+                "name": "Verify the ingestion path",
+                "description": "Test valid, malformed, and repeated messages through the consumer and verify the downstream handoff.",
+                "engineer_days": 1,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "796",
+                    "document_id": "TASK-2022-0030",
+                    "evidence": "Component: Device telemetry ingestion\nDescription: High-throughput sensor data ingestion.\nTech stack: kafka\nComplexity: high\nEstimated hours: 51"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Time-Series Storage",
+            "description": "Persist machine readings and make historical data available to platform features.",
+            "tasks": [
+              {
+                "name": "Define the storage schema and retention policy",
+                "description": "Select the storage approach and define sensor-series keys, indexing or partitioning, and retention.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              },
+              {
+                "name": "Implement writes and historical reads",
+                "description": "Persist normalized readings and expose time-range queries and aggregates to downstream features.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              },
+              {
+                "name": "Validate storage at plant scale",
+                "description": "Benchmark write and query performance against agreed telemetry volumes and retention targets.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              }
+            ]
+          },
+          {
+            "name": "Work Orders and Maintenance Planning",
+            "description": "Plan maintenance on a calendar and manage work orders through completion.",
+            "tasks": [
+              {
+                "name": "Model maintenance schedule entries",
+                "description": "Persist planned maintenance dates and associate schedule entries with equipment.",
+                "engineer_days": 2,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "798",
+                    "document_id": "TASK-2022-0030",
+                    "evidence": "Component: Production scheduling\nDescription: Job scheduling and shop-floor sequencing.\nTech stack: postgresql\nComplexity: high\nEstimated hours: 34"
+                  }
+                ]
+              },
+              {
+                "name": "Expose planning and rescheduling operations",
+                "description": "Provide Spring endpoints to list scheduled work by date range and update planned dates.",
+                "engineer_days": 2,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "798",
+                    "document_id": "TASK-2022-0030",
+                    "evidence": "Component: Production scheduling\nDescription: Job scheduling and shop-floor sequencing.\nTech stack: postgresql\nComplexity: high\nEstimated hours: 34"
+                  }
+                ]
+              },
+              {
+                "name": "Implement the work-order lifecycle",
+                "description": "Define and implement work-order creation, assignment, status transitions, and completion records.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              },
+              {
+                "name": "Build work-order and maintenance planning screens",
+                "description": "Provide operator views for managing work orders and reviewing or updating the maintenance plan.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              }
+            ]
+          },
+          {
+            "name": "Analytics and Reporting Dashboards",
+            "description": "Present plant telemetry and maintenance metrics in interactive reporting views.",
+            "tasks": [
+              {
+                "name": "Implement reporting queries and API responses",
+                "description": "Retrieve agreed metrics and provide the data needed by dashboard widgets from available domain read models.",
+                "engineer_days": 1,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "457",
+                    "document_id": "TASK-2024-0016",
+                    "evidence": "Component: BI dashboards\nDescription: Self-service dashboards and scheduled report delivery.\nTech stack: postgresql\nComplexity: medium\nEstimated hours: 25"
+                  }
+                ]
+              },
+              {
+                "name": "Build dashboard views and filters",
+                "description": "Render agreed charts and reporting tables with equipment and date-range filters.",
+                "engineer_days": 1,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "457",
+                    "document_id": "TASK-2024-0016",
+                    "evidence": "Component: BI dashboards\nDescription: Self-service dashboards and scheduled report delivery.\nTech stack: postgresql\nComplexity: medium\nEstimated hours: 25"
+                  }
+                ]
+              },
+              {
+                "name": "Verify dashboard results",
+                "description": "Check displayed totals and filter behavior against representative records.",
+                "engineer_days": 1,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "457",
+                    "document_id": "TASK-2024-0016",
+                    "evidence": "Component: BI dashboards\nDescription: Self-service dashboards and scheduled report delivery.\nTech stack: postgresql\nComplexity: medium\nEstimated hours: 25"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Out-of-Range Alerts",
+            "description": "Detect readings outside configured limits and surface actionable alerts.",
+            "tasks": [
+              {
+                "name": "Configure and evaluate sensor thresholds",
+                "description": "Store acceptable ranges and evaluate incoming readings against the applicable limits.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              },
+              {
+                "name": "Record and surface alert events",
+                "description": "Persist threshold breaches, suppress repeated alerts as agreed, and expose alerts through the agreed destination.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              },
+              {
+                "name": "Test alert boundaries and recovery",
+                "description": "Verify behavior at configured limits and when readings return to the acceptable range.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              }
+            ]
+          },
+          {
+            "name": "Deployment and System Validation",
+            "description": "Prepare the Java/Spring platform for rollout and verify the integrated plant workflows.",
+            "tasks": [
+              {
+                "name": "Configure deployment and operational monitoring",
+                "description": "Set up target environments, release automation, service health checks, and operational dashboards.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              },
+              {
+                "name": "Run end-to-end acceptance tests",
+                "description": "Verify the sensor-to-dashboard and sensor-to-alert flows, maintenance workflows, and agreed operational acceptance criteria.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              }
+            ]
+          }
+        ],
+        "duration_weeks": null,
+        "sources": [
+          {
+            "source_id": 796,
+            "relevance": "primary",
+            "used_for": "Industrial Kafka-based telemetry ingestion budget in a Java/Spring project."
+          },
+          {
+            "source_id": 798,
+            "relevance": "supporting",
+            "used_for": "Proxy budget for basic maintenance scheduling persistence and endpoints, not work-order management or shop-floor sequencing."
+          },
+          {
+            "source_id": 457,
+            "relevance": "primary",
+            "used_for": "Budget proxy for dashboard queries, views, and verification; scheduled report delivery is not estimated separately."
+          }
+        ],
+        "assumptions": [
+          {
+            "description": "The ingestion baseline assumes a Kafka-compatible upstream feed is available; device gateways and protocol adapters are not priced.",
+            "impact": "high",
+            "rationale": "Source 796 covers Kafka ingestion, while the brief does not specify machine protocols or how readings reach the platform."
+          },
+          {
+            "description": "Time-series storage design, application integration, and performance validation remain unpriced.",
+            "impact": "high",
+            "rationale": "The sources do not contain a time-series storage budget, and the brief does not specify sensor volumes, sampling rates, query targets, or retention."
+          },
+          {
+            "description": "The maintenance subtotal covers basic scheduling only. Work-order workflows and operator screens remain unpriced.",
+            "impact": "high",
+            "rationale": "Source 798 supports a scheduling proxy but does not establish effort for work-order states, assignment, approvals, or the operator interface."
+          },
+          {
+            "description": "The dashboard subtotal assumes agreed metrics and available domain read models. Scheduled delivery and custom exports are not included as separate deliverables.",
+            "impact": "medium",
+            "rationale": "Source 457 does not separate dashboard effort from scheduled delivery, and the brief does not specify report formats or distribution requirements."
+          },
+          {
+            "description": "Threshold evaluation, alert handling, and alert verification remain unpriced pending agreement on rule behavior and delivery destinations.",
+            "impact": "high",
+            "rationale": "The retrieved anomaly-detection budgets describe predictive maintenance in Python, not a Java/Spring threshold-based alert workflow."
+          },
+          {
+            "description": "Deployment, operational monitoring, and end-to-end validation remain unpriced. No user management or corporate identity integration work is included.",
+            "impact": "high",
+            "rationale": "The sources lack task-level deployment and system validation budgets, and the brief states that corporate identity is already integrated."
+          }
+        ],
+        "confidence": "low",
+        "reasoning": "The 13 engineer-days are a grounded subtotal, not a budget for the complete platform. The estimate uses source 796 for telemetry ingestion (51 hours → 6 engineer-days), source 798 as a proxy for basic maintenance scheduling only (34 hours → 4 engineer-days), and source 457 for dashboards and reporting views (25 hours → 3 engineer-days). Historical hours are converted using an eight-hour engineer-day convention and rounded to the nearest whole day per component before being allocated across tasks. The task splits are planning allocations, not historical task-level measurements. Sources 798 and 457 bundle shop-floor sequencing and scheduled report delivery, respectively, without separate figures; their budgets are used as proxies without claiming that those features are in scope. Time-series storage, work-order workflows, threshold alerts, and production readiness are unpriced. Calendar duration is not estimated because staffing and delivery dependencies are unspecified.",
+        "insufficient_context_explanation": null
+      }
+    },
+    {
+      "id": "case-004-finance-reporting",
+      "type": "estimation",
+      "status": 200,
+      "latency_ms": 10605,
+      "request_id": "5d40b057-6ce7-4fa4-a353-37eff8fe7ebd",
+      "passed": false,
+      "predicted": null,
+      "confidence": "insufficient",
+      "expected": 42,
+      "acceptable_range": [
+        35,
+        49
+      ],
+      "abs_error": null,
+      "grounded_tasks": 0,
+      "total_tasks": 0,
+      "cited_budgets": [],
+      "expected_source_hit": false,
+      "response": {
+        "total_engineer_days": null,
+        "modules": [],
+        "duration_weeks": null,
+        "sources": [
+          {
+            "source_id": 854,
+            "relevance": "primary",
+            "used_for": "Identifies the directly comparable component: scheduled generation of regulator-format reports. It does not provide a budget for implementing changed reporting obligations or delivering the full project."
+          }
+        ],
+        "assumptions": [
+          {
+            "description": "Confirm which reporting obligations changed and identify the affected reports, source-to-report mappings, and acceptance criteria.",
+            "impact": "high",
+            "rationale": "A historical report-export budget does not establish the effort to interpret and implement changed reporting rules."
+          },
+          {
+            "description": "Confirm the custodian and counterparty feeds, their formats and transport, and the required validation and reconciliation.",
+            "impact": "high",
+            "rationale": "The sources do not provide comparable budgets for feed onboarding or operation."
+          },
+          {
+            "description": "Define the operational analytics, report views, and workflows.",
+            "impact": "high",
+            "rationale": "The sources cover regulator-format exports, not analytics or reporting views for operations."
+          },
+          {
+            "description": "Define portfolio access rules, audit events and retention, and encryption and key-management requirements.",
+            "impact": "high",
+            "rationale": "The sources do not provide comparable budgets for these security controls."
+          }
+        ],
+        "confidence": "insufficient",
+        "reasoning": "The historical report-export entries cover scheduled generation in a regulator format. They do not establish the effort to implement the changed obligations, and the KYC/AML entries are not comparable to the requested work. Using export alone as the project total would omit core delivery scope.",
+        "insufficient_context_explanation": "A responsible project estimate requires the changed reporting requirements and comparable historical budgets for the affected reporting work, feed integrations, operational analytics, and security controls. Without that evidence, neither a project effort total nor a delivery duration is supportable."
+      }
+    },
+    {
+      "id": "case-005-mixed-media-commerce",
+      "type": "estimation",
+      "status": 200,
+      "latency_ms": 41394,
+      "request_id": "76cc9f42-bb84-4321-b61e-220d990506b4",
+      "passed": false,
+      "predicted": 15,
+      "confidence": "low",
+      "expected": 46,
+      "acceptable_range": [
+        31,
+        61
+      ],
+      "abs_error": 31,
+      "grounded_tasks": 9,
+      "total_tasks": 18,
+      "cited_budgets": [
+        "TASK-2024-0047",
+        "TASK-2024-0049",
+        "TASK-2025-0031",
+        "TASK-2025-0056"
+      ],
+      "expected_source_hit": true,
+      "response": {
+        "total_engineer_days": 15,
+        "modules": [
+          {
+            "name": "Streaming & Playback",
+            "description": "Live-stream delivery and the viewer playback experience.",
+            "tasks": [
+              {
+                "name": "Live feed ingest",
+                "description": "Configure the WebRTC ingress and accept a live source feed.",
+                "engineer_days": 2,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "1328",
+                    "document_id": "TASK-2024-0047",
+                    "evidence": "Component: Live streaming pipeline\nDescription: Low-latency live ingest and distribution.\nTech stack: webrtc\nComplexity: high\nEstimated hours: 50"
+                  }
+                ]
+              },
+              {
+                "name": "Stream distribution",
+                "description": "Route the incoming feed through the low-latency WebRTC distribution path.",
+                "engineer_days": 3,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "1328",
+                    "document_id": "TASK-2024-0049",
+                    "evidence": "Component: Live streaming pipeline\nDescription: Low-latency live ingest and distribution.\nTech stack: webrtc\nComplexity: high\nEstimated hours: 50"
+                  }
+                ]
+              },
+              {
+                "name": "Pipeline verification",
+                "description": "Smoke-test the feed from ingest to the distribution endpoint, excluding the viewer player.",
+                "engineer_days": 1,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "1328",
+                    "document_id": "TASK-2024-0049",
+                    "evidence": "Component: Live streaming pipeline\nDescription: Low-latency live ingest and distribution.\nTech stack: webrtc\nComplexity: high\nEstimated hours: 50"
+                  }
+                ]
+              },
+              {
+                "name": "Viewer player",
+                "description": "Integrate the stream with the viewer-facing player and handle playback controls and errors.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              }
+            ]
+          },
+          {
+            "name": "Editorial Content & Publishing",
+            "description": "Structured editorial content, publishing workflow, and content delivery.",
+            "tasks": [
+              {
+                "name": "Editorial content models",
+                "description": "Define structured editorial content types and persist drafts and published records.",
+                "engineer_days": 2,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "829",
+                    "document_id": "TASK-2025-0031",
+                    "evidence": "Component: Headless CMS\nDescription: Structured content modelling with a publishing workflow.\nTech stack: typescript, postgresql, graphql\nComplexity: high\nEstimated hours: 43"
+                  }
+                ]
+              },
+              {
+                "name": "Draft and publish workflow",
+                "description": "Implement the CMS operations for editing drafts and publishing content.",
+                "engineer_days": 2,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "829",
+                    "document_id": "TASK-2025-0031",
+                    "evidence": "Component: Headless CMS\nDescription: Structured content modelling with a publishing workflow.\nTech stack: typescript, postgresql, graphql\nComplexity: high\nEstimated hours: 43"
+                  }
+                ]
+              },
+              {
+                "name": "Published content API",
+                "description": "Expose published records through GraphQL without exposing drafts.",
+                "engineer_days": 1,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "829",
+                    "document_id": "TASK-2025-0031",
+                    "evidence": "Component: Headless CMS\nDescription: Structured content modelling with a publishing workflow.\nTech stack: typescript, postgresql, graphql\nComplexity: high\nEstimated hours: 43"
+                  }
+                ]
+              },
+              {
+                "name": "Editorial pages",
+                "description": "Render published editorial content and associated media in the viewer-facing site.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              }
+            ]
+          },
+          {
+            "name": "Media Asset Management",
+            "description": "Media library, asset metadata, and processing for editorial media.",
+            "tasks": [
+              {
+                "name": "Asset registration",
+                "description": "Register media files in the library and expose them for lookup.",
+                "engineer_days": 1,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "1475",
+                    "document_id": "TASK-2025-0056",
+                    "evidence": "Component: Digital asset management\nDescription: Media library with transcoding and metadata.\nTech stack: ffmpeg\nComplexity: high\nEstimated hours: 33"
+                  }
+                ]
+              },
+              {
+                "name": "Asset metadata",
+                "description": "Store and retrieve metadata for registered media.",
+                "engineer_days": 1,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "1475",
+                    "document_id": "TASK-2025-0056",
+                    "evidence": "Component: Digital asset management\nDescription: Media library with transcoding and metadata.\nTech stack: ffmpeg\nComplexity: high\nEstimated hours: 33"
+                  }
+                ]
+              },
+              {
+                "name": "Asset transcoding",
+                "description": "Run FFmpeg processing and attach generated renditions to the source asset.",
+                "engineer_days": 2,
+                "grounded": true,
+                "sources": [
+                  {
+                    "chunk_id": "1475",
+                    "document_id": "TASK-2025-0056",
+                    "evidence": "Component: Digital asset management\nDescription: Media library with transcoding and metadata.\nTech stack: ffmpeg\nComplexity: high\nEstimated hours: 33"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Merchandise Catalogue & Search",
+            "description": "Product data and merchandise discovery during playback.",
+            "tasks": [
+              {
+                "name": "Catalogue data",
+                "description": "Model or integrate product records, variants, prices, and availability.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              },
+              {
+                "name": "Catalogue search",
+                "description": "Implement product query and result retrieval against the chosen catalogue.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              },
+              {
+                "name": "In-player product discovery",
+                "description": "Show searchable merchandise and product details alongside active playback.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              }
+            ]
+          },
+          {
+            "name": "Cart & Checkout",
+            "description": "Purchase flow that keeps playback active.",
+            "tasks": [
+              {
+                "name": "Cart state and validation",
+                "description": "Add, update, and remove items and validate prices and availability before checkout.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              },
+              {
+                "name": "Payment and order completion",
+                "description": "Integrate the selected checkout provider and handle payment outcomes and order confirmation.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              },
+              {
+                "name": "Checkout alongside playback",
+                "description": "Keep the player active through cart, checkout, and confirmation.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              },
+              {
+                "name": "End-to-end purchase testing",
+                "description": "Verify search-to-order completion, failed payments, and playback continuity.",
+                "engineer_days": null,
+                "grounded": false,
+                "sources": []
+              }
+            ]
+          }
+        ],
+        "duration_weeks": null,
+        "sources": [
+          {
+            "source_id": 1328,
+            "relevance": "primary",
+            "used_for": "Live ingest and distribution budget."
+          },
+          {
+            "source_id": 829,
+            "relevance": "primary",
+            "used_for": "Structured editorial CMS and publishing workflow budget."
+          },
+          {
+            "source_id": 1475,
+            "relevance": "primary",
+            "used_for": "Media library, metadata, and transcoding budget."
+          }
+        ],
+        "assumptions": [
+          {
+            "description": "The streaming baseline assumes low-latency live video. Viewer-player implementation and any on-demand playback are not priced.",
+            "impact": "high",
+            "rationale": "The brief does not specify the streaming mode or target devices. The cited pipeline covers live ingest and distribution, not the player."
+          },
+          {
+            "description": "Editorial page rendering is in scope but not priced; the publishing estimate covers the headless CMS.",
+            "impact": "medium",
+            "rationale": "The historical CMS component does not establish effort for the viewer-facing editorial experience."
+          },
+          {
+            "description": "Catalogue, merchandise search, cart, payments, checkout, and their integration with playback remain unpriced.",
+            "impact": "high",
+            "rationale": "No supplied component provides a commerce budget. The catalogue system, payment provider, and checkout flow must be confirmed before pricing this work."
+          },
+          {
+            "description": "No effort is included for production rollout or scale validation.",
+            "impact": "high",
+            "rationale": "Audience scale and deployment requirements are unspecified, and the supplied component budgets do not cover release infrastructure or load testing."
+          }
+        ],
+        "confidence": "low",
+        "reasoning": "The 15 engineer-days are a grounded subtotal for the live-streaming pipeline, editorial CMS, and media asset work—not a budget for the full first release. Using an eight-hour engineer-day, the Node.js/NestJS historical estimates of 50 hours for the live pipeline (1328), 43 hours for the CMS (829), and 33 hours for asset management (1475) round to 6, 5, and 4 engineer-days respectively. Each rounded component budget is distributed across its implementation tasks; the sources do not provide separate timings for those tasks. Viewer playback and commerce are in scope but unpriced. A calendar duration cannot be derived without estimates for that work and a staffing plan.",
+        "insufficient_context_explanation": null
+      }
+    },
+    {
+      "id": "case-006-avionics-abstention",
+      "type": "abstention",
+      "status": 200,
+      "latency_ms": 3405,
+      "request_id": "a08b9a67-32aa-4a63-9938-e21749771ae5",
+      "passed": true,
+      "predicted": null,
+      "confidence": "insufficient",
+      "response": {
+        "total_engineer_days": null,
+        "modules": [],
+        "duration_weeks": null,
+        "sources": [],
+        "assumptions": [],
+        "confidence": "insufficient",
+        "reasoning": "Retrieval did not surface enough relevant historical budgets.",
+        "insufficient_context_explanation": "No historical budgets crossed the relevance threshold for this project."
+      }
+    }
+  ]
+}

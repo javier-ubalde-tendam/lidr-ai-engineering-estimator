@@ -1,0 +1,5 @@
+Endpoint                      Peticiones  Errores (no 2xx)  Latencia media  Latencia p95  Coste/petición  Coste total  Tokens entrada / salida
+/v1/estimate/from-transcript  14          2 (14%)           17.37 s         42.17 s       $0.0166         $0.2324      39,100 / 18,515        
+/api/v1/config/models         2           0 (0%)            0.01 s          0.01 s        $0.0000         $0.0000      0 / 0                  
+/api/v1/estimate/stream       1           0 (0%)            0.65 s          0.65 s        $0.0000         $0.0000      0 / 0                  
+TOTAL                         17          2 (12%)           14.35 s         42.17 s       $0.0137         $0.2324      39,100 / 18,515        
